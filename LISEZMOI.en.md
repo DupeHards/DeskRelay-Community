@@ -1,15 +1,52 @@
-# DeskRelay 0.2.0 — Getting started
+# DeskRelay 0.2.0 — User guide
+
+[Français](LISEZMOI.md) · [Roadmap](ROADMAP.en.md) · [Download](https://github.com/DupeHards/DeskRelay-Community/releases/tag/v0.2.0)
+
+## First run
 
 1. On Windows x64 with .NET Framework 4.8, compare `Get-FileHash .\DeskRelay.exe -Algorithm SHA256` with the matching line in SHA256SUMS.txt. The executable is unsigned.
 2. Put the executable in a local directory writable only by trusted administrators. Windows requests elevation at launch.
 3. The interface is in French. Open **Base de données** (database), create a group and site, then add a test printer using a Windows driver or a trusted INF file.
 4. In **Installation**, check the site and selected queues before installing. Print a test page.
 
-## Data and migration
+## Set up a site and keep notes
+
+Open **Base de données → Groupes et sites**. Create a group and a site, then double-click the site. Under **Équipements**, check the group, site and category before saving a record. Link a procedure to the equipment so the next technician can find it. Reopen the record to check the link.
+
+Under **Échanges et sauvegardes**, save a complete JSON backup before changing many records. CSV exchanges individual records. A full restore replaces the active database. In **Fusionner des bases**, review conflicts in the preview before applying the merge. Keep the dated backup until you have checked the result.
+
+## Install and check a printer
+
+1. Under **Équipements**, select **Imprimante**. Enter the queue name and address or share, then select the matching x64 driver. A saved local INF path must remain accessible on the PC performing the installation.
+2. Select the site under **Installation**. Start with one queue. In Windows printer properties, print a test page and check paper size and tray settings where supported.
+3. If the job fails, read the log, check **Statut** and open **Diagnostic**. If the queue is reachable but output is wrong, confirm the model and driver before retrying. For a shared printer, check that its host is available.
+
+## Collect an audit
+
+1. In **Audit**, choose a protected working folder and select **Nouvel audit**. Collect the workstation information. Note any incomplete sections.
+2. To resume, select the same folder and existing session. Avoid concurrent changes until you have tested shared access.
+3. **Outils réseau** helps check connectivity for an authorized device. A missing reply is inconclusive. To include a completed inventory, use **Ajouter à l’audit** in **Scan réseau** and check **Scans réseau** in the audit.
+4. Choose **Terminer l’audit** and save the Excel workbook. Check the machine records and any missing fields. Keep the session folder for future exports.
+
+## Replace a workstation
+
+1. On the old PC, close applications and ensure required cloud files are available offline. In **Migration de poste → Sauvegarder le poste**, select **Scanner le poste**. Review each profile, folder and printer. Include classic Outlook data if needed.
+2. Save the archive to a separate drive or protected share with enough space. Choose a password of at least 12 characters. DeskRelay cannot recover it.
+3. On the new PC, sign in once to create the destination profile. Open and verify the archive. Match each source profile to its intended destination. Restore a small selection and open the files before continuing. Existing files are kept. Review skipped items and errors.
+4. Look under `Documents\DeskRelay-Restauration` for folders outside profiles. Reattach PST files from `Documents\DeskRelay-Outlook` in classic Outlook and reconnect accounts.
+5. **Reprendre les imprimantes** handles RAW TCP/IP queues and shared connections when drivers are available. Review USB, WSD and LPR queues manually. **Applications et comptes** helps compare versions. Copied application folders may still require an installer and license.
+
+### Protect your files
 
 Protect and back up `DeskRelay-data.json` beside the application. Keep databases, reports and archives private. Only work on systems you administer.
 
-Sign in to Windows once to create the destination profile. Test restoring a small folder before moving the full selection. Store the password separately and retain the originals until verified. The 0.2.0 `.deskrelaymig` format cannot read older archives. Keep the original application for those files.
+Store the password separately and retain the originals until verified. The 0.2.0 `.deskrelaymig` format cannot read older archives. Keep the original application for those files.
+
+## Windows maintenance and GLPI
+
+**Maintenance Windows** acts on the local PC. Review services, updates and installed software. Read the log and plan for a restart before making changes. Save work and prepare a rollback before uninstalling anything.
+
+In **Agent GLPI**, use **Vérifier la présence** to check local installation. An inconclusive result requires another check. Confirm actual inventory delivery on the server. The public executable lacks the deployment template.
 
 ## Custom builds
 

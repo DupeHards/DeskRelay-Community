@@ -1,40 +1,54 @@
 # DeskRelay
 
-**Windows x64 · C# / Windows Forms · PowerShell · v0.2.0**
+**Windows x64 · C# / Windows Forms · PowerShell · 0.2.0**
 
-[Download / Télécharger](https://github.com/DupeHards/DeskRelay-Community/releases/tag/v0.2.0) · [English guide](LISEZMOI.en.md) · [Guide français](LISEZMOI.md)
+[Download / Télécharger](https://github.com/DupeHards/DeskRelay-Community/releases/tag/v0.2.0) · [Portfolio](https://dupehards.github.io/#deskrelay)
 
 ## English
 
-Replacing a Windows PC? DeskRelay helps support technicians inventory the old workstation, move selected profile folders and reinstall the printers assigned to the new PC’s site.
+DeskRelay helps a support technician replace a Windows PC. Record the original configuration, move selected files, reconnect printers and keep the fix alongside the equipment record. You can also use each tool independently.
 
-| Task | What you can do |
+[User guide](LISEZMOI.en.md) · [Roadmap](ROADMAP.en.md)
+
+| Task | Available in 0.2.0 |
 | --- | --- |
-| Printing | Group queues by site, select drivers and diagnose printer issues. |
-| Support | Audit a workstation and keep troubleshooting notes in a local knowledge base. |
-| Migration | Choose folders, create a password-protected archive and restore it to an existing profile. |
+| Printing | Group queues by site, choose drivers and check printer status. |
+| Network diagnostics | Check connectivity and export inventory results to Excel. |
+| Workstation audits | Resume a session and export hardware and software records. |
+| Migration | Restore selected folders and classic Outlook data to an existing profile. |
+| Windows maintenance | Review services, updates, installed software and operation logs. |
+| Local records | Manage equipment, link procedures and preview database merges. |
+| GLPI | Check agent presence. Deployment requires a custom build with a separate template. |
 
-The interface is in French. The unsigned executable requires administrator rights and starts with an empty database. No drivers or GLPI deployment template are bundled.
+**Before you start** — French interface, administrator rights, .NET Framework 4.8. The unsigned download starts with an empty database and includes no printer drivers. The English guide uses the French labels you will see on screen.
 
 ## Français
 
-Vous remplacez un PC Windows ? DeskRelay permet de faire l’inventaire de l’ancien poste, de transférer les dossiers choisis et de réinstaller les imprimantes du site sur le nouveau poste.
+DeskRelay accompagne le remplacement d’un PC Windows. Le technicien relève la configuration de départ, transfère les dossiers choisis, reconnecte les imprimantes et associe la solution à la fiche de l’équipement. Chaque outil peut aussi servir séparément.
 
-| Besoin | Fonctions |
+[Guide utilisateur](LISEZMOI.md) · [Feuille de route](ROADMAP.md)
+
+| Besoin | Fonctions disponibles en 0.2.0 |
 | --- | --- |
-| Impression | Regrouper les files par site, choisir les pilotes et diagnostiquer les pannes. |
-| Assistance | Auditer un poste et conserver les solutions dans une base de connaissances locale. |
-| Migration | Sélectionner des dossiers, créer une archive protégée par mot de passe et la restaurer dans un profil existant. |
+| Impression | Regrouper les files par site, choisir les pilotes et contrôler l’état des imprimantes. |
+| Diagnostic réseau | Vérifier la connectivité et exporter les résultats d’inventaire vers Excel. |
+| Audit de poste | Reprendre une session et exporter les relevés matériels et logiciels. |
+| Migration | Restaurer des dossiers et des données Outlook classique dans un profil existant. |
+| Maintenance Windows | Consulter les services, les mises à jour, les logiciels et le journal des opérations. |
+| Base locale | Gérer les équipements, lier des procédures et prévisualiser une fusion de bases. |
+| GLPI | Vérifier la présence de l’agent. Le déploiement nécessite une compilation avec un modèle séparé. |
 
-L’interface est en français. L’exécutable non signé demande les droits administrateur et démarre avec une base vierge. Aucun pilote ni modèle de déploiement GLPI n’est fourni.
+**Avant de commencer** — Interface française, droits administrateur et .NET Framework 4.8 requis. La version non signée démarre avec une base vierge et ne fournit aucun pilote.
 
 ## Build and test / Compiler et tester
 
-Windows x64 · Windows PowerShell 5.1 · .NET Framework 4.8
+Windows PowerShell 5.1 · Windows x64 · .NET Framework 4.8
 
 ```powershell
 .\sources\build.ps1
 .\Test-Package.ps1
 ```
 
-[DupeHards · Portfolio](https://dupehards.github.io/)
+The test checks the package version, bundled resources and empty database. Hardware and migration tests are tracked in the roadmap.
+
+Le test contrôle la version, les ressources intégrées et la base vierge. La feuille de route détaille les essais matériels et les tests de migration prévus.
