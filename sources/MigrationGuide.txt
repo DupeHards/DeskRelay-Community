@@ -1,0 +1,130 @@
+DeskRelay SUPPORT — MIGRATION DE POSTE
+
+Ce module transfère les données sélectionnées vers des profils déjà créés sur un Windows sain.
+Il ne copie pas les mots de passe Windows, le registre ni les profils système.
+La base DeskRelay-data.json et les archives de migration sont deux fichiers distincts.
+Le bilan liste les exécutables à retrouver et les imprimantes à reprendre.
+Les dossiers applicatifs retenus sont récupérés sous Documents\DeskRelay-Restauration.
+
+SUR L'ANCIEN POSTE
+1. Ouvrir DeskRelay. Pour accéder aux autres utilisateurs, utiliser
+   « Exécuter en tant qu'administrateur ».
+2. Fermer les applications des utilisateurs. Vérifier que les fichiers cloud
+   nécessaires sont téléchargés et disponibles localement.
+3. Dans Migration de poste > Sauvegarder le poste, cliquer sur Scanner le poste.
+   Suivre les étapes Applications, Profils et Imprimantes. Valider les éléments
+   à conserver dans l’inventaire, y compris Disques et données, puis cocher les
+   profils. Outlook classique est inclus dans la même archive par défaut.
+4. Pour un dossier supplémentaire, sélectionner d'abord la ligne du profil,
+   puis cliquer sur + Dossier supplémentaire. Ce profil doit aussi être coché.
+5. Choisir une archive .deskrelaymig sur un disque ou un partage adapté.
+6. Saisir et confirmer un mot de passe d'au moins 12 caractères. Le conserver :
+   il est indispensable pour ouvrir l'archive sur le nouveau poste.
+7. Analyser la sélection pour consulter le volume et les éléments inaccessibles,
+   puis revenir à Sauvegarder le poste et créer l'archive chiffrée.
+8. Consulter et enregistrer le bilan. Corriger les erreurs avant de considérer
+   la sauvegarde comme complète. Ne pas effacer l'ancien poste à cette étape.
+
+ESPACE DISQUE
+La création utilise une archive temporaire puis le fichier chiffré. Prévoir environ
+deux fois le volume sélectionné sur le disque qui reçoit la sauvegarde.
+L'ouverture de l'archive sur le nouveau PC utilise un dossier temporaire privé :
+prévoir de l'espace libre sur le disque Windows, au moins la taille de l'archive.
+
+SUR LE NOUVEAU POSTE
+1. Préparer le compte local, ou joindre le domaine selon le client.
+2. Faire une première connexion avec le compte utilisateur destinataire, puis
+   fermer ses applications (de préférence fermer sa session).
+3. Ouvrir DeskRelay avec les droits nécessaires.
+4. Dans Migration de poste > Restaurer les fichiers, choisir l'archive et saisir
+   son mot de passe. Cliquer sur Ouvrir et vérifier l'archive.
+5. Pour chaque ancien profil à restaurer, choisir explicitement le profil
+   destinataire. Aucun compte destinataire n'est choisi automatiquement.
+6. Cocher les dossiers à restaurer. Deux anciens profils ne peuvent pas être
+   fusionnés automatiquement vers un même profil destinataire.
+7. Vérifier le récapitulatif puis lancer la restauration.
+8. Consulter le bilan, ouvrir quelques fichiers avec l'utilisateur et vérifier
+   les données attendues avant toute suppression de la source ou de l'archive.
+9. Cliquer sur Reprendre les imprimantes pour recréer les files TCP/IP RAW et les
+   partages réseau de l’archive. La liste signale les pilotes à fournir et les
+   files USB, WSD ou LPR à reprendre manuellement.
+10. Ouvrir Applications et comptes pour comparer les versions présentes, choisir
+    les installateurs et consulter les guides de synchronisation Chrome et Edge.
+
+FICHIERS DÉJÀ PRÉSENTS
+Un fichier ou dossier existant n'est pas écrasé. Le bilan indique les fichiers
+ignorés. Relancer une restauration permet de compléter les éléments manquants.
+En cas d'arrêt, les fichiers déjà restaurés sont conservés ; le fichier en cours
+n'est publié à sa destination qu'après vérification de son contenu.
+
+DOSSIERS SUPPLÉMENTAIRES
+Ils sont restaurés dans Documents\DeskRelay-Restauration\ du profil destinataire,
+dans un sous-dossier identifié. Ils ne sont pas réécrits automatiquement à leur
+ancien emplacement sur un autre disque.
+
+ÉLÉMENTS NON TRANSFÉRÉS AUTOMATIQUEMENT
+Les liens, jonctions, fichiers cloud non disponibles localement, fichiers verrouillés
+ou inaccessibles sont signalés. Les dossiers Windows, clés de sécurité du profil et
+caches OST sont exclus. Les données applicatives du profil peuvent nécessiter la
+même version du logiciel ou une reconnexion.
+
+PROTECTION DE L'ARCHIVE
+L'archive est chiffrée avec AES-256 et authentifiée avec HMAC-SHA256. Chaque fichier
+restauré est aussi vérifié par SHA-256. Les fichiers temporaires de préparation sont
+placés dans un dossier à accès restreint, supprimé à la fin de l'opération.
+Un mot de passe perdu ne peut pas être récupéré par le logiciel.
+
+PREMIÈRE UTILISATION
+Effectuer d'abord un essai sur un profil de test et vérifier le bilan. La première
+version a été contrôlée avec des données fictives ; les droits, redirections de
+dossiers et politiques de chaque client restent à vérifier en situation réelle.
+
+EMPLACEMENTS RÉSEAU ENREGISTRÉS
+Dans Base de données > Équipements, choisir la catégorie Emplacement réseau, le groupe
+et le site, puis ajouter une fiche avec un titre et un chemin complet,
+par exemple \\serveur\sauvegardes. Le port habituel est 445.
+Dans Migration de poste, les listes indiquent le groupe, le site et le nom :
+- Sauvegarde : le choix prépare le nom de l'archive dans ce partage.
+- Restauration : le choix ouvre le partage pour sélectionner une archive.
+Le choix manuel reste disponible. Les accès utilisent les droits de votre compte
+Windows ; aucun identifiant de partage n'est enregistré dans la base.
+Tester dans Outils réseau vérifie le serveur et son port TCP, pas les permissions
+sur le dossier. La sauvegarde nécessite un accès en écriture, la restauration
+un accès en lecture au fichier choisi.
+
+OUTLOOK DANS LA MIGRATION DU POSTE
+Garder cochée l’option Outlook classique dans la sélection du poste.
+SUR L'ANCIEN POSTE
+1. Fermer Outlook pour tous les utilisateurs concernés.
+2. Cocher les profils Windows à rechercher et les éléments Outlook souhaités.
+3. Cliquer sur Vérifier le volume. Le bilan liste les noms des profils
+   Outlook classique trouvés dans le registre et les chemins PST repérés.
+   La recherche couvre le profil Windows et Documents redirigés. Ajouter un dossier
+   à rechercher si un PST est stocké sur un autre disque ou partage.
+4. Vérifier les fichiers et les accès signalés, puis créer l'archive chiffrée.
+   Les signatures seules ne constituent pas une sauvegarde de la boîte mail.
+SUR LE NOUVEAU POSTE
+1. Installer Outlook et ouvrir une première session du compte Windows destinataire.
+2. Fermer Outlook, ouvrir l'archive dans Restaurer les fichiers et associer
+   chaque ancien utilisateur au bon profil Windows. Cocher les éléments à remettre.
+3. Restaurer, puis consulter le bilan. Les PST se trouvent dans
+   Documents\DeskRelay-Outlook (un sous-dossier par fichier, pour éviter les collisions).
+   Les signatures sont copiées dans le dossier de signatures du compte destinataire.
+   Les fichiers déjà présents ne sont pas remplacés.
+4. Ouvrir Outlook avec le compte de l'utilisateur et reconfigurer sa messagerie.
+   Pour Outlook classique : Fichier > Ouvrir et exporter > Ouvrir le fichier
+   de données Outlook pour rattacher le PST restauré. Pour un compte POP,
+   vérifier le fichier de remise et les paramètres avant de récupérer des messages.
+5. Vérifier avec l'utilisateur les dossiers, messages, contacts et signatures.
+   Garder l'ancien poste et l'archive jusqu'à cette vérification.
+À SAVOIR
+Les caches OST doivent être recréés
+par Outlook après reconnexion. Les éléments locaux non synchronisés doivent être
+exportés en PST depuis Outlook avant le changement de poste.
+Aucun mot de passe, jeton, réglage de compte ni profil du registre n'est importé.
+Le nom des profils détectés sert de repère pour la reconfiguration.
+La détection des profils vise Outlook classique. Le nouvel Outlook nécessite une
+reconnexion ; les signatures synchronisées/cloud ne sont pas exportées par ce module.
+Les modèles, compléments, règles locales et fichiers NK2/autocomplétion ne sont pas
+transférés automatiquement. Le logiciel n'extrait pas de messages depuis un OST.
+

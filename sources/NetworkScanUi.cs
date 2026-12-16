@@ -1,0 +1,75 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Drawing;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Security.Principal;
+
+public partial class MainForm {
+    Panel networkScanWorkspace;CancellationTokenSource networkScanCancellation;bool networkScanBusy;
+    readonly List<NetworkScanDevice> networkScanRows=new List<NetworkScanDevice>();
+    string networkScanRange="",networkScanTime="";bool networkScanInterrupted;
+    void BuildNetworkScanWorkspace(Panel navigation,Panel printerWorkspace){
+        var nav=new Button{Name="NetworkScanNavigation",Text="Scan Réseau"};nav.SetBounds(14,228,162,44);navigation.Controls.Add(nav);
+        networkScanWorkspace=new ThemedWorkspace{Name="NetworkScanWorkspace",Visible=false,Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right};networkScanWorkspace.SetBounds(190,0,ClientSize.Width-190,ClientSize.Height);Controls.Add(networkScanWorkspace);networkScanWorkspace.Paint+=delegate(object sender,PaintEventArgs e){PaintMatrixBackground(networkScanWorkspace,toolsRain,e.Graphics);};
+        var title=new Label{Text="Scan Réseau",Font=new Font("Segoe UI",22,FontStyle.Bold),AutoSize=true,Location=new Point(28,26)};
+        var subtitle=new Label{Text="Repérez les équipements d'une plage IP et récupérez les informations matérielles accessibles.",AutoSize=true,Location=new Point(28,76)};
+        var range=new TextBox{Name="NetworkScanRange",Text=""};range.SetBounds(28,132,410,30);
+        var concurrency=new NumericUpDown{Name="NetworkScanConcurrency",Minimum=1,Maximum=16,Value=8};concurrency.SetBounds(455,132,85,30);
+        var start=new Button{Name="NetworkScanStart",Text="Lancer le scan"};start.SetBounds(560,129,200,40);var stop=new Button{Name="NetworkScanStop",Text="Arrêter",Enabled=false};stop.SetBounds(772,129,160,40);var help=new Button{Text="? Procédure"};help.SetBounds(944,129,180,40);
+        var hardware=new ThemedCheckBox{Name="NetworkScanHardware",Text="Inventaire Windows (WMI)",Checked=true,AutoSize=true,Location=new Point(28,184)};
+        var snmp=new ThemedCheckBox{Name="NetworkScanSnmp",Text="Identification SNMP",AutoSize=true,Location=new Point(330,184)};
+        var community=new TextBox{Name="NetworkScanCommunity",Text="public",UseSystemPasswordChar=true,Enabled=false};community.SetBounds(550,182,150,30);snmp.CheckedChanged+=delegate{community.Enabled=snmp.Checked;};
+        var hide=new ThemedCheckBox{Name="NetworkScanDetectedOnly",Text="Masquer les adresses sans réponse",Checked=true,AutoSize=true,Location=new Point(28,226)};
+        var search=new TextBox{Name="NetworkScanSearch"};search.SetBounds(790,226,334,30);var searchLabel=new Label{Text="Rechercher",AutoSize=true,Location=new Point(682,230)};
+        var list=new EmptyStateListView{Name="NetworkScanList",View=View.Details,FullRowSelect=true,MultiSelect=false,HideSelection=false,EmptyMessage="Aucun scan lancé. Saisissez une plage IP puis cliquez sur Lancer le scan."};int[] widths={165,125,220,260,105,160,160,230,290,400,260,180,160,340,480};for(int i=0;i<NetworkScanEngine.Headers.Length;i++)list.Columns.Add(NetworkScanEngine.Headers[i],widths[i]);
+        var details=new RichTextBox{Name="NetworkScanDetails",ReadOnly=true,DetectUrls=false,WordWrap=true,BorderStyle=BorderStyle.FixedSingle};ImpAppearance.Report(details);details.Text="Sélectionnez une ligne pour consulter l'ensemble des informations et les limites de collecte.";
+        var progress=new ProgressBar{Name="NetworkScanProgress",Minimum=0,Maximum=1};var status=new Label{Name="NetworkScanStatus",Text="Prêt. Aucun scan n'est lancé automatiquement.",AutoSize=false};
+        var export=new Button{Name="NetworkScanExport",Text="Exporter Excel (.xlsx)",Enabled=false};var copy=new Button{Name="NetworkScanCopy",Text="Copier la fiche",Enabled=false};var test=new Button{Name="NetworkScanTest",Text="Dans Outils réseau",Enabled=false};
+        var audit=new Button{Name="NetworkScanAddToAudit",Text="Ajouter à l’audit",Enabled=false};
+        AuditNetworkScan completedScan=null;
+        var hint=new Label{Text="Compte Windows connecté : "+WindowsIdentity.GetCurrent().Name+" • Les informations indisponibles restent vides. Aucun réglage distant n'est modifié.",AutoSize=false};
+        networkScanWorkspace.Controls.AddRange(new Control[]{title,subtitle,new Label{Text="PLAGE IPv4 (4 096 adresses maximum)",AutoSize=true,Location=new Point(28,104)},range,new Label{Name="NetworkScanConcurrencyLabel",Text="Simultanés",AutoSize=true,Location=new Point(455,104)},concurrency,start,stop,help,hardware,snmp,community,hide,searchLabel,search,list,details,progress,status,export,copy,test,audit,hint});
+        var tips=new ToolTip{AutoPopDelay=12000,InitialDelay=450,ReshowDelay=100};tips.SetToolTip(range,"Exemples : 192.0.2.1-254, 192.0.2.1-192.0.2.254 ou une IP unique.");tips.SetToolTip(hardware,"Lecture WMI/DCOM avec le compte Windows connecté. Le port 135, le pare-feu et les droits doivent permettre l'accès. Aucun identifiant n'est enregistré.");tips.SetToolTip(snmp,"Lecture SNMP v2c optionnelle : nom, description déclarée et SN d'imprimante si exposé. La communauté n'est ni sauvegardée ni exportée.");tips.SetToolTip(concurrency,"Nombre de cibles traitées en même temps. Réduisez-le sur un réseau lent.");tips.SetToolTip(export,"Exporte exactement les lignes actuellement affichées, avec les filtres actifs, dans un classeur Excel sans macro.");
+        tips.SetToolTip(audit,"Ajoute toutes les adresses du scan terminé à l’audit en cours de votre choix, indépendamment des filtres à l’écran.");
+        audit.Click+=delegate{if(completedScan!=null&&!networkScanBusy)AttachNetworkScan(completedScan);};
+        Func<NetworkScanDevice,bool> matches=row=>(!hide.Checked||row.Detected)&&SearchTools.Contains(row.Report(),search.Text);
+        Action<NetworkScanDevice> add=delegate(NetworkScanDevice row){var item=new ListViewItem(row.Cells()){Tag=row};item.ForeColor=!row.Detected?ImpAppearance.Muted:row.State=="Inventorié"?ImpAppearance.Green:ImpAppearance.Ink;list.Items.Add(item);};
+        Action rebuild=delegate{list.BeginUpdate();list.Items.Clear();foreach(var row in networkScanRows.Where(matches).OrderBy(r=>NetworkScanEngine.Number(r.IP)))add(row);list.EndUpdate();ImpAppearance.Rows(list);list.EmptyMessage=networkScanRows.Count==0?"Aucun résultat pour le moment. Lancez un scan pour commencer.":"Aucun résultat ne correspond aux filtres. Modifiez la recherche ou affichez les adresses sans réponse.";export.Enabled=!networkScanBusy&&list.Items.Count>0;};
+        list.SelectedIndexChanged+=delegate{var row=list.SelectedItems.Count==1?list.SelectedItems[0].Tag as NetworkScanDevice:null;copy.Enabled=test.Enabled=row!=null;details.Text=row==null?"Sélectionnez une ligne pour afficher sa fiche.":row.Report();};hide.CheckedChanged+=delegate{rebuild();};search.TextChanged+=delegate{rebuild();};
+        test.Click+=delegate{if(list.SelectedItems.Count!=1)return;var row=(NetworkScanDevice)list.SelectedItems[0].Tag;toolTarget.Text=row.IP;switchWorkspace(true);};
+        copy.Click+=delegate{if(list.SelectedItems.Count==1)try{Clipboard.SetText(((NetworkScanDevice)list.SelectedItems[0].Tag).Report());}catch(Exception ex){MessageBox.Show(this,ex.Message,"Copie impossible");}};
+        help.Click+=delegate{MessageBox.Show(this,"1. Saisissez une plage IPv4, par exemple 192.0.2.1-254.\r\n2. Laissez Inventaire Windows coché pour récupérer CPU, RAM, disques, SN, système et cartes réseau via WMI. Les droits du compte connecté et le pare-feu distant doivent l'autoriser.\r\n3. Activez SNMP si vos équipements l'utilisent et saisissez leur communauté de lecture. Les imprimantes peuvent fournir un nom, une description et un SN, sans exposer toute leur configuration matérielle.\r\n4. Lancez le scan. Les résultats arrivent progressivement ; Arrêter conserve les lignes déjà reçues.\r\n5. Sélectionnez une ligne pour lire les détails, la copier ou ouvrir sa cible dans Outils réseau.\r\n6. Filtrez puis exportez en Excel : seules les lignes affichées sont exportées.\r\n7. Après un scan complet, cliquez sur « Ajouter à l’audit » pour enregistrer toutes les adresses contrôlées dans l’audit choisi.\r\n\r\nUne absence de réponse peut provenir d'un filtrage ; elle ne prouve pas qu'un équipement est éteint. La MAC par ARP est limitée au sous-réseau local et peut refléter un proxy ARP. Les types SSD/HDD ne sont indiqués que si Windows les fournit.\r\n\r\nLe scan garde ses résultats en mémoire jusqu’au prochain scan. Pour conserver un inventaire, exportez-le ou ajoutez-le à un audit. Aucun agent, pilote ou pare-feu n'est installé ou modifié par ce scan.","Scan Réseau — Procédure",MessageBoxButtons.OK,MessageBoxIcon.Information);};
+        start.Click+=async delegate{
+            if(networkScanBusy)return;List<string> addresses;try{addresses=NetworkScanEngine.ParseRange(range.Text);if(snmp.Checked&&(String.IsNullOrWhiteSpace(community.Text)||Encoding.UTF8.GetByteCount(community.Text)>255))throw new Exception("Saisissez une communauté SNMP de 1 à 255 octets.");}catch(Exception ex){MessageBox.Show(this,ex.Message,"Paramètres du scan");return;}
+            networkScanRange=range.Text.Trim();networkScanTime=DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");networkScanInterrupted=false;networkScanRows.Clear();list.Items.Clear();details.Clear();networkScanBusy=true;networkScanCancellation=new CancellationTokenSource();var token=networkScanCancellation.Token;bool wmi=hardware.Checked,useSnmp=snmp.Checked;string secret=community.Text;int count=(int)concurrency.Value;
+            var startedUtc=DateTime.UtcNow;completedScan=null;
+            start.Enabled=range.Enabled=concurrency.Enabled=hardware.Enabled=snmp.Enabled=community.Enabled=export.Enabled=audit.Enabled=false;stop.Enabled=true;progress.Maximum=addresses.Count;progress.Value=0;status.Text="Scan en cours…";int next=0;
+            try{var workers=Enumerable.Range(0,Math.Min(count,addresses.Count)).Select(async worker=>{while(!token.IsCancellationRequested&&next<addresses.Count){string ip=addresses[next++];NetworkScanDevice row;try{row=await NetworkScanEngine.Scan(ip,wmi,useSnmp,secret,token);}catch(OperationCanceledException){break;}catch(Exception ex){row=new NetworkScanDevice{IP=ip,State="Erreur de contrôle",Detail=ex.Message};}networkScanRows.Add(row);if(matches(row))add(row);progress.Value=networkScanRows.Count;status.Text=networkScanRows.Count+" / "+addresses.Count+" adresses contrôlées • "+networkScanRows.Count(r=>r.Detected)+" équipement(s) détecté(s) • "+networkScanRows.Count(r=>r.Hardware)+" inventaire(s) matériel(s) reçu(s)";}}).ToArray();await Task.WhenAll(workers);networkScanInterrupted=token.IsCancellationRequested;status.Text=(networkScanInterrupted?"Scan arrêté — résultats partiels conservés":"Scan terminé")+" • "+networkScanRows.Count+" / "+addresses.Count+" adresses contrôlées • "+networkScanRows.Count(r=>r.Detected)+" détectée(s)";}
+            finally{
+                if(!token.IsCancellationRequested&&networkScanRows.Count==addresses.Count){
+                    completedScan=new AuditNetworkScan{Id=Guid.NewGuid().ToString("N"),Range=networkScanRange,Scanner=Environment.MachineName,
+                        StartedUtc=startedUtc,CompletedUtc=DateTime.UtcNow,AddressCount=addresses.Count,Wmi=wmi,Snmp=useSnmp,Rows=networkScanRows.ToList()};
+                }
+                networkScanBusy=false;networkScanCancellation.Dispose();networkScanCancellation=null;start.Enabled=range.Enabled=concurrency.Enabled=hardware.Enabled=snmp.Enabled=true;
+                community.Enabled=snmp.Checked;stop.Enabled=false;audit.Enabled=completedScan!=null;rebuild();
+            }
+        };
+        stop.Click+=delegate{if(networkScanCancellation!=null){networkScanCancellation.Cancel();stop.Enabled=false;status.Text="Arrêt des contrôles en cours…";}};
+        export.Click+=delegate{var rows=list.Items.Cast<ListViewItem>().Select(i=>(NetworkScanDevice)i.Tag).ToList();if(rows.Count==0)return;using(var pick=new SaveFileDialog{Filter="Classeur Excel (*.xlsx)|*.xlsx",FileName="DeskRelay-Scan-Reseau-"+DateTime.Now.ToString("yyyyMMdd-HHmm")+".xlsx"})if(pick.ShowDialog(this)==DialogResult.OK)try{if(!String.Equals(Path.GetExtension(pick.FileName),".xlsx",StringComparison.OrdinalIgnoreCase))throw new Exception("Choisissez un nom de fichier avec l'extension .xlsx.");NetworkScanExport.Save(pick.FileName,rows,networkScanRange+" | Relevé : "+networkScanTime+(networkScanInterrupted?" | SCAN INTERROMPU":"")+" | Export filtré : "+rows.Count+" / "+networkScanRows.Count+" lignes");MessageBox.Show(this,"Export Excel enregistré : "+rows.Count+" ligne(s).","Scan Réseau");}catch(Exception ex){MessageBox.Show(this,ex.Message,"Export impossible");}};
+        Action layout=delegate{int w=networkScanWorkspace.ClientSize.Width,h=networkScanWorkspace.ClientSize.Height;range.SetBounds(28,132,w-724,30);concurrency.Left=w-679;networkScanWorkspace.Controls.Find("NetworkScanConcurrencyLabel",false)[0].Left=concurrency.Left;start.SetBounds(w-574,129,200,40);stop.SetBounds(w-362,129,160,40);help.SetBounds(w-190,129,162,40);search.SetBounds(w-362,226,334,30);searchLabel.Left=search.Left-108;list.SetBounds(28,270,w-56,Math.Max(150,h-586));details.SetBounds(28,Math.Max(420,h-316),w-56,160);export.SetBounds(28,h-144,225,38);copy.SetBounds(265,h-144,180,38);test.SetBounds(457,h-144,200,38);audit.SetBounds(669,h-144,195,38);progress.SetBounds(28,h-94,w-56,12);status.SetBounds(28,h-74,w-56,26);hint.SetBounds(28,h-44,w-56,38);};networkScanWorkspace.Resize+=delegate{layout();};layout();
+        var oldSwitch=switchWorkspace;switchWorkspace=delegate(bool tools){networkScanWorkspace.Hide();oldSwitch(tools);};var oldKnowledge=openKnowledge;openKnowledge=delegate{networkScanWorkspace.Hide();oldKnowledge();};var migration= navigation.Controls.OfType<Button>().Single(b=>b.Name=="MigrationNavigation");migration.Click+=delegate{networkScanWorkspace.Hide();};
+        nav.Click+=delegate{printerWorkspace.Hide();toolsWorkspace.Hide();knowledgeWorkspace.Hide();migrationWorkspace.Hide();networkScanWorkspace.Show();networkScanWorkspace.BringToFront();navigation.BringToFront();ImpAppearance.Apply(navigation);ImpAppearance.Primary(nav);};
+        EventHandler theme=delegate{ImpAppearance.Apply(networkScanWorkspace);ImpAppearance.StrongWorkspace(networkScanWorkspace);title.ForeColor=ImpAppearance.Ink;ImpAppearance.Primary(start);rebuild();if(networkScanWorkspace.Visible){ImpAppearance.Apply(navigation);ImpAppearance.Primary(nav);}};ThemeSettings.Changed+=theme;theme(null,EventArgs.Empty);
+        FormClosing+=delegate(object sender,FormClosingEventArgs e){if(networkScanBusy){e.Cancel=true;if(networkScanCancellation!=null)networkScanCancellation.Cancel();status.Text="Arrêt en cours. Vous pourrez fermer lorsque les contrôles seront terminés.";}};FormClosed+=delegate{ThemeSettings.Changed-=theme;tips.Dispose();};
+    }
+}
+
+
+
+
+

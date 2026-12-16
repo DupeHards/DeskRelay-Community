@@ -1,0 +1,16 @@
+*.exe
+*.dll
+*.pdb
+*.zip
+*.json
+*.lock
+*.log
+*.csv
+*.xlsx
+*.vbs
+*.pfx
+*.key
+*.deskrelay*
+bin/
+obj/
+.vs/
