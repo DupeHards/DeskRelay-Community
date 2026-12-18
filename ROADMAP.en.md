@@ -1,34 +1,43 @@
 # DeskRelay roadmap
 
-[Français](ROADMAP.md) · [User guide](LISEZMOI.en.md) · [Home](README.md)
+[Français](ROADMAP.md) · [Guide](LISEZMOI.en.md) · [Public release 0.2.0](https://github.com/DupeHards/DeskRelay-Community/releases/tag/v0.2.0)
 
-[0.2.0](https://github.com/DupeHards/DeskRelay-Community/releases/tag/v0.2.0) is available. The following milestones are proposals with no fixed release dates. Each checklist defines what to verify before release.
+DeskRelay will keep its standalone mode. For continuous fleet monitoring, Windows agents will send inventory to an optional local server. Technicians will run audits from its web console. No cloud service will be required.
 
-## 0.2.1 — First run and printing
+## 0.3 — Portable and migration · in validation
 
-- [ ] Explain how to create the first site in an empty database and identify missing optional resources in the interface.
-- [ ] Test a TCP/IP queue and a shared queue on two Windows x64 PCs. Verify printed output, paper size and tray selection where supported.
-- [ ] Flag unavailable INF files before installation and let the technician select a replacement.
+- [x] Separate audit and migration models from the user interface and centralize standalone module registration.
+- [x] Integrate the logo, retain printing, discovery and local maintenance, and remove third-party agent deployment.
+- [x] Estimate storage before backup, read back encrypted archives and distinguish identical files from conflicts without overwriting either.
+- [x] Warn before closing partial audits and detect newly incomplete records during export.
+- [ ] Test profiles, PST files, printers, a full disk and network interruption across two PCs. Check manual recovery and driver reporting.
 
-## 0.3 — Migration and recovery
+## 0.4 — DeskRelay Agent
 
-- [ ] Move multiple fictitious profiles, a PST and files with existing destination names between two PCs. Compare restored file hashes and verify the originals remain intact.
-- [ ] Test a truncated archive, an incorrect password and a full disk. Identify remaining work after each failure.
-- [ ] List recreated queues, missing drivers and manual tasks separately in the final report.
+Optional lightweight Windows service with automatic startup, MSI installation and GPO deployment. Test read-only inventory, configurable collection and a bounded offline queue with retry. No arbitrary remote commands.
 
-## 0.4 — Audits and shared data
+## 0.5 — DeskRelay Server
 
-- [ ] Resume one audit on two PCs, including after a share disconnects. Check for duplicates and verify the exported workbook again.
-- [ ] Merge conflicting databases and restore the backup. Verify links between equipment and procedures.
-- [ ] Check behavior without a GLPI template, then verify inventory delivery in a lab configuration.
+Local HTTPS API, enrollment and revocation with individual certificates, centralized storage and backups. Test server recovery and duplicate submissions. Agents initiate connections.
 
-## 0.5 — Bilingual interface
+## 0.6 — Local web console
 
-- [ ] Detect the Windows language and remember a manual choice of English or French.
-- [ ] Review screens, errors, reports and help in both languages, including at 150% display scaling.
+Dashboard, device records, printers, software and last contact. Distinguish missing information from actual problems. Include administrator, technician and read-only roles from the first console release.
+
+## 0.7 — Centralized audits
+
+Run an audit for one PC, a selection, a site or the entire fleet. Track pending PCs and partial results. Compare inventories before and after migration, export Excel details and a PDF summary.
+
+## 0.8 — History, alerts and multiple sites
+
+Group PCs by site, track changes and configure thresholds and retention. Test scoped permissions and suppress repetitive alerts.
+
+## 0.9 — Stabilization
+
+Verify permissions, certificate renewal, logs, upgrades and rollback. Complete French and English interfaces and test GPO deployment.
 
 ## 1.0 — Stable distribution
 
-- [ ] Automate builds, package checks and restore tests with synthetic data.
-- [ ] Verify upgrades and rollback without database loss. Document compatible formats.
-- [ ] Prepare executable signing when a certificate becomes available and publish hashes for each distributed file.
+Publish three separate downloads with hashes and documentation. **Portable** works independently. **Agent** collects inventory. **Server** includes the web console. Verify binary signing and version compatibility before distribution.
+
+Milestones have no fixed dates. Security and regression testing apply throughout.

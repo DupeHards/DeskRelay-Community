@@ -1,34 +1,43 @@
 # DeskRelay — Feuille de route
 
-[English](ROADMAP.en.md) · [Guide utilisateur](LISEZMOI.md) · [Accueil](README.md)
+[English](ROADMAP.en.md) · [Guide](LISEZMOI.md) · [Version publique 0.2.0](https://github.com/DupeHards/DeskRelay-Community/releases/tag/v0.2.0)
 
-La [0.2.0](https://github.com/DupeHards/DeskRelay-Community/releases/tag/v0.2.0) est publiée. Les jalons suivants sont proposés, sans date de livraison fixée. Les cases indiquent les résultats à vérifier avant chaque publication.
+DeskRelay conserve son mode autonome. Pour un parc suivi en continu, des agents Windows transmettront leur inventaire à un serveur local facultatif. Le technicien lancera les audits depuis sa console web. Aucun service cloud ne sera requis.
 
-## 0.2.1 — Premier démarrage et impression
+## 0.3 — Portable et migration · en validation
 
-- [ ] Expliquer dans l’interface comment créer le premier site avec une base vierge et indiquer les ressources facultatives absentes.
-- [ ] Tester sur deux PC Windows x64 une file TCP/IP et une file partagée. Vérifier la page imprimée, le format et le bac lorsque le pilote le permet.
-- [ ] Signaler un INF inaccessible avant installation et proposer de le sélectionner à nouveau.
+- [x] Séparer les modèles d’audit et de migration de l’interface et centraliser le chargement des modules autonomes.
+- [x] Intégrer le logo, conserver l’impression, la découverte et la maintenance locale. Retirer le déploiement d’agent tiers.
+- [x] Présenter le volume avant sauvegarde, relire l’archive chiffrée et distinguer les fichiers identiques des conflits sans écrasement.
+- [x] Avertir avant la clôture d’un audit partiel et détecter tout nouveau relevé incomplet lors de l’export.
+- [ ] Valider sur deux PC les profils, les PST, les imprimantes, un disque plein et une interruption réseau. Vérifier la reprise manuelle et le bilan des pilotes.
 
-## 0.3 — Migration et restauration
+## 0.4 — DeskRelay Agent
 
-- [ ] Tester un transfert entre deux machines avec plusieurs profils fictifs, un PST et des fichiers déjà présents. Comparer les empreintes des fichiers restaurés et vérifier que les originaux restent intacts.
-- [ ] Tester une archive tronquée, un mauvais mot de passe et un disque plein. Pour chaque échec, indiquer ce qui reste à reprendre.
-- [ ] Distinguer dans le bilan les files recréées, les pilotes manquants et les opérations manuelles.
+Service Windows léger et facultatif, démarrage automatique, installation MSI et déploiement GPO. Tester l’inventaire en lecture seule, la collecte configurable et une file locale limitée avec reprise après coupure. Aucune commande distante arbitraire.
 
-## 0.4 — Audits et données partagées
+## 0.5 — DeskRelay Server
 
-- [ ] Tester la reprise du même audit sur deux postes, y compris après interruption du partage. Vérifier les doublons et le contenu du classeur réexporté.
-- [ ] Tester la fusion de bases contradictoires puis le retour à la sauvegarde. Contrôler les liens entre équipements et procédures.
-- [ ] Vérifier le comportement sans modèle GLPI, puis tester une configuration de laboratoire jusqu’à réception de l’inventaire.
+API HTTPS locale, inscription et révocation par certificat individuel, stockage centralisé et sauvegardes. Vérifier la restauration du serveur et les remontées en double. L’agent initie les connexions.
 
-## 0.5 — Interface bilingue
+## 0.6 — Console web locale
 
-- [ ] Détecter la langue de Windows, proposer un choix manuel français ou anglais et mémoriser ce choix.
-- [ ] Vérifier les écrans, erreurs, rapports et textes d’aide dans les deux langues, y compris à 150 % de mise à l’échelle.
+Tableau de bord, fiches des postes, imprimantes, logiciels et date de dernière remontée. Distinguer une information inconnue d’une anomalie. Prévoir les rôles administration, technique et consultation dès l’ouverture de la console.
+
+## 0.7 — Audits centralisés
+
+Lancer un audit sur un poste, une sélection, un site ou tout le parc. Suivre les postes en attente et les résultats partiels. Comparer les relevés avant et après migration, exporter les détails Excel et une synthèse PDF.
+
+## 0.8 — Historique, alertes et multisite
+
+Regrouper les postes par site, suivre les changements, régler les seuils et la durée de conservation. Tester les droits par périmètre et limiter les alertes répétitives.
+
+## 0.9 — Stabilisation
+
+Vérifier les permissions, le renouvellement des certificats, les journaux et la mise à niveau avec retour arrière. Finaliser les interfaces française et anglaise et tester les déploiements GPO.
 
 ## 1.0 — Distribution stable
 
-- [ ] Automatiser la compilation, les contrôles du paquet et les tests de restauration sur données fictives.
-- [ ] Vérifier la mise à niveau et le retour à la version précédente sans perte de base. Documenter les formats compatibles.
-- [ ] Préparer la signature du binaire dès qu’un certificat sera disponible et publier les empreintes de chaque fichier distribué.
+Publier trois téléchargements distincts avec empreintes et documentation. **Portable** reste utilisable seul. **Agent** assure la collecte. **Server** inclut la console web. Valider la signature des binaires et la compatibilité des versions avant diffusion.
+
+Les jalons sont proposés sans date fixe. La sécurité et les tests de non-régression s’appliquent à chaque étape.
