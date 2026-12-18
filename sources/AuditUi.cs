@@ -10,7 +10,7 @@ public partial class MainForm {
     string auditFolder;
 
     void BuildAuditWorkspace(Panel navigation,Panel printing){
-        var nav=new Button{Name="AuditNavigation",Text="Audit",Bounds=new Rectangle(14,452,162,44)};
+        var nav=new Button{Name="AuditNavigation",Text="Audit",Bounds=new Rectangle(14,228,162,44)};
         navigation.Controls.Add(nav);
         auditWorkspace=ProductWorkspace(navigation,"AuditWorkspace");
         var layout=DatabaseTable(auditWorkspace,51,32,44,43,43,44,-1,42);
@@ -84,7 +84,7 @@ public partial class MainForm {
             finish.Enabled=!busy&&audit!=null&&(audit.Machines.Count>0||audit.NetworkScans.Count>0);
             finish.Text=audit!=null&&audit.ClosedUtc.HasValue?"Réexporter l’Excel":"Terminer l’audit";
             list.Invalidate();scans.Invalidate();ImpAppearance.Rows(list);ImpAppearance.Rows(scans);
-            status.Text=audit==null?"Sur plusieurs PC, ouvrez le même dossier partagé pour retrouver l’audit.":audit.Machines.Count+" relevé(s) local(aux) • "+audit.NetworkScans.Count+" scan(s) réseau";
+            status.Text=audit==null?"Sur plusieurs PC, ouvrez le même dossier partagé pour retrouver l’audit.":audit.Machines.Count+" poste(s) • "+audit.Machines.Count(m=>m.Issues.Count>0)+" partiel(s) • "+audit.NetworkScans.Count+" scan(s) réseau";
         };
         Action<string> refresh=id=>{
             var audits=AuditStore.List(auditFolder);
@@ -132,13 +132,19 @@ public partial class MainForm {
         finish=DatabaseButton(actions,"Terminer l’audit",163,async ()=>{
             var audit=selected();if(audit==null||busy)return;
             string targetFolder=auditFolder;
+            var partial=audit.Machines.Where(m=>m.Issues.Count>0).ToList();
+            if(partial.Count>0){
+                string names=String.Join("\r\n",partial.Take(8).Select(m=>m.Name+" — "+m.Issues.Count+" anomalie(s)"));
+                if(partial.Count>8)names+="\r\n…";
+                if(MessageBox.Show(this,partial.Count+" relevé(s) incomplet(s) :\r\n"+names+"\r\n\r\nExporter quand même ? Choisissez Non pour vérifier les détails par double-clic.","Audit partiel",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+            }
             string suggested=String.Concat(audit.Name.Select(c=>Path.GetInvalidFileNameChars().Contains(c)?'_':c)).TrimEnd('.',' ');
             using(var dialog=new SaveFileDialog{Filter="Classeur Excel (*.xlsx)|*.xlsx",DefaultExt="xlsx",AddExtension=true,FileName="Audit - "+suggested+".xlsx"}){
                 if(dialog.ShowDialog(this)!=DialogResult.OK)return;
                 string output=dialog.FileName;
                 busy=true;folders.Enabled=projects.Enabled=location.Enabled=actions.Enabled=false;status.Text="Création du rapport Excel…";
                 try{
-                    await Task.Run(()=>AuditStore.Finish(targetFolder,audit.Id,output));refresh(audit.Id);
+                    await Task.Run(()=>AuditStore.Finish(targetFolder,audit.Id,output,audit));refresh(audit.Id);
                     status.Text="Rapport enregistré : "+output;
                 }catch(Exception ex){error(ex);status.Text="Clôture à vérifier. Actualisez l’audit pour consulter son état.";}
                 finally{busy=false;folders.Enabled=projects.Enabled=location.Enabled=actions.Enabled=true;add.Enabled=selected()!=null&&!selected().ClosedUtc.HasValue;finish.Enabled=selected()!=null&&(selected().Machines.Count>0||selected().NetworkScans.Count>0);}

@@ -12,32 +12,6 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-public sealed class AuditMachine {
-    public string Key, Name, Site;
-    public string Group="";
-    public DateTime CapturedUtc;
-    public NetworkScanDevice Hardware;
-    public List<string[]> Software=new List<string[]>(), Services=new List<string[]>(), Updates=new List<string[]>();
-    public List<string> Issues=new List<string>();
-}
-
-public sealed class AuditSession {
-    public string Id, Name;
-    public DateTime CreatedUtc;
-    public DateTime? ClosedUtc;
-    public List<AuditMachine> Machines=new List<AuditMachine>();
-    public List<AuditNetworkScan> NetworkScans=new List<AuditNetworkScan>();
-    public override string ToString(){return Name+" — "+CreatedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")+(ClosedUtc.HasValue?" — Terminé":" — En cours");}
-}
-
-public sealed class AuditNetworkScan {
-    public string Id, Range, Scanner;
-    public DateTime StartedUtc, CompletedUtc;
-    public int AddressCount;
-    public bool Wmi, Snmp;
-    public List<NetworkScanDevice> Rows=new List<NetworkScanDevice>();
-}
-
 public static class AuditStore {
     const string Extension=".deskrelayaudit";
     static JavaScriptSerializer Json(){return new JavaScriptSerializer{MaxJsonLength=Int32.MaxValue};}
@@ -86,11 +60,24 @@ public static class AuditStore {
         }
     }
     public static AuditSession Finish(string folder,string id,string output){
+        return Finish(folder,id,output,null);
+    }
+    public static AuditSession Finish(string folder,string id,string output,AuditSession reviewed){
         if(!String.Equals(Path.GetExtension(output),".xlsx",StringComparison.OrdinalIgnoreCase))throw new ArgumentException("Choisissez un fichier .xlsx.");
         string path=Document(folder,id);
         using(Lock(path)){
             var audit=ReadFile(path);
             if(audit.Machines.Count==0&&audit.NetworkScans.Count==0)throw new InvalidOperationException("Inventoriez une machine ou ajoutez un scan réseau.");
+            if(reviewed!=null){
+                var accepted=reviewed.Machines.Where(m=>m.Issues.Count>0).ToList();
+                foreach(var current in audit.Machines.Where(m=>m.Issues.Count>0)){
+                    // JSON timestamps are persisted with millisecond precision.
+                    if(!accepted.Any(m=>m.Key==current.Key &&
+                        m.CapturedUtc.Ticks/TimeSpan.TicksPerMillisecond==current.CapturedUtc.Ticks/TimeSpan.TicksPerMillisecond &&
+                        m.Issues.SequenceEqual(current.Issues)))
+                        throw new InvalidOperationException("Un relevé incomplet a changé depuis votre vérification. Actualisez l’audit avant de l’exporter.");
+                }
+            }
             bool closing=!audit.ClosedUtc.HasValue;
             if(closing)audit.ClosedUtc=DateTime.UtcNow;
             Export(audit,output);

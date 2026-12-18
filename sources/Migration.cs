@@ -16,29 +16,10 @@ using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 using System.Runtime.InteropServices;
 
-public class UserMigrationProfile {
-    public string Id {get;set;} public string Sid {get;set;} public string Name {get;set;} public string Root {get;set;}
-    public override string ToString(){return Name+" — "+Root;}
-}
-public class UserMigrationFolder {
-    public string Id {get;set;} public string ProfileId {get;set;} public string Kind {get;set;} public string Label {get;set;}
-    [ScriptIgnore] public string Source {get;set;}
-    [ScriptIgnore] public HashSet<string> ExcludedRoots {get;set;}
-}
-public class UserMigrationFile {
-    public string FolderId {get;set;} public string Relative {get;set;} public bool Directory {get;set;} public long Length {get;set;} public long ModifiedUtc {get;set;} public string Sha256 {get;set;}
-    [ScriptIgnore] public string Source {get;set;}
-}
-public class UserMigrationManifest {
-    public string OutlookNotes {get;set;}
-    public MigrationInventory Inventory {get;set;}
-    public int Version {get;set;} public string Computer {get;set;} public string CreatedUtc {get;set;}
-    public List<UserMigrationProfile> Profiles {get;set;} public List<UserMigrationFolder> Folders {get;set;} public List<UserMigrationFile> Files {get;set;} public List<string> Issues {get;set;}
-}
 public class UserMigrationResult {
-    public int Copied,Existing,Failed;public long Bytes;public bool Cancelled;public string Archive;
+    public int Copied,Existing,Identical,Conflicts,Failed;public long Bytes;public bool Cancelled;public string Archive;
     public readonly List<string> Details=new List<string>();
-    public string Report(){return "MIGRATION DE POSTE — DeskRelay\r\nDate : "+DateTime.Now.ToString("dd/MM/yyyy HH:mm")+"\r\n"+(Cancelled?"Opération arrêtée. Les fichiers déjà restaurés sont conservés.\r\n":"")+"Fichiers sauvegardés / restaurés : "+Copied+"\r\nFichiers existants ignorés : "+Existing+"\r\nErreurs / fichiers non traités : "+Failed+"\r\nVolume : "+UserMigrationEngine.Size(Bytes)+"\r\n"+(Archive==null?"":"Archive : "+Archive+"\r\n")+"\r\n"+String.Join("\r\n",Details);}
+    public string Report(){return "MIGRATION DE POSTE — DeskRelay\r\nDate : "+DateTime.Now.ToString("dd/MM/yyyy HH:mm")+"\r\n"+(Cancelled?"Opération arrêtée. Les fichiers déjà restaurés sont conservés.\r\n":"")+"Fichiers sauvegardés / restaurés : "+Copied+"\r\nDéjà identiques (SHA-256) : "+Identical+"\r\nConflits conservés : "+Conflicts+"\r\nErreurs / fichiers non traités : "+Failed+"\r\nVolume : "+UserMigrationEngine.Size(Bytes)+"\r\n"+(Archive==null?"":"Archive : "+Archive+"\r\n")+"\r\n"+String.Join("\r\n",Details);}
 }
 public sealed class UserMigrationArchive : IDisposable {
     public UserMigrationManifest Manifest;public string ZipPath,Stage;
@@ -191,6 +172,9 @@ public static class UserMigrationEngine {
                 using(var aes=Aes.Create()){aes.KeySize=256;aes.Key=keys.Take(32).ToArray();aes.IV=iv;aes.Mode=CipherMode.CBC;aes.Padding=PaddingMode.PKCS7;using(var crypto=new CryptoStream(new LeaveOpenStream(target),aes.CreateEncryptor(),CryptoStreamMode.Write))using(var input=File.OpenRead(zip)){Copy(input,crypto,token);crypto.FlushFinalBlock();}}
                 target.Flush();long size=target.Length;byte[] tag=Mac(target,size,keys.Skip(32).ToArray(),token);target.Position=size;target.Write(tag,0,tag.Length);target.Flush(true);
             }
+            using(var check=File.OpenRead(output)){
+                VerifyTag(check,keys,token);
+            }
         }finally{Array.Clear(keys,0,keys.Length);}
     }
     sealed class LeaveOpenStream : Stream {
@@ -199,11 +183,25 @@ public static class UserMigrationEngine {
     sealed class LimitedReadStream : Stream {
         readonly Stream inner;long remaining;public LimitedReadStream(Stream stream,long length){inner=stream;remaining=length;}public override bool CanRead{get{return true;}}public override bool CanSeek{get{return false;}}public override bool CanWrite{get{return false;}}public override long Length{get{throw new NotSupportedException();}}public override long Position{get{throw new NotSupportedException();}set{throw new NotSupportedException();}}public override int Read(byte[] b,int o,int n){if(remaining==0)return 0;int read=inner.Read(b,o,(int)Math.Min(n,remaining));if(read==0)throw new IOException("Archive tronquée.");remaining-=read;return read;}public override void Flush(){}public override long Seek(long o,SeekOrigin s){throw new NotSupportedException();}public override void SetLength(long n){throw new NotSupportedException();}public override void Write(byte[] b,int o,int n){throw new NotSupportedException();}
     }
+    static void VerifyTag(FileStream input,byte[] keys,CancellationToken token){
+        if(input.Length<HeaderLength+TagLength+16)throw new IOException("Archive invalide ou tronquée.");
+        long signedLength=input.Length-TagLength;
+        byte[] actual=Mac(input,signedLength,keys.Skip(32).ToArray(),token),expected=new byte[TagLength];
+        int total=0;
+        while(total<expected.Length){
+            int n=input.Read(expected,total,expected.Length-total);
+            if(n==0)throw new IOException("Signature tronquée.");
+            total+=n;
+        }
+        int difference=0;
+        for(int i=0;i<TagLength;i++)difference|=actual[i]^expected[i];
+        if(difference!=0)throw new CryptographicException("Mot de passe incorrect ou archive endommagée. Aucun fichier n'a été restauré.");
+    }
     public static UserMigrationResult Backup(UserMigrationManifest plan,string output,string password,CancellationToken token,IProgress<string> progress){
         if(plan.Folders.Any(f=>f.Kind.StartsWith("Outlook",StringComparison.Ordinal)))OutlookMigration.RequireClosed();
         if(!plan.Files.Any(f=>!f.Directory))throw new IOException("Aucun fichier transférable dans la sélection. Consultez l’analyse des dossiers.");
         if(File.Exists(output))throw new IOException("Choisissez un nouveau fichier d'archive : aucun fichier existant ne sera remplacé.");string full=Path.GetFullPath(output),parent=Path.GetDirectoryName(full);CheckRoot(parent);
-        long required=checked(plan.Files.Where(f=>!f.Directory).Sum(f=>f.Length)*2+16777216);string driveRoot=Path.GetPathRoot(full);if(driveRoot.Length==3){var drive=new DriveInfo(driveRoot);if(drive.AvailableFreeSpace<required)throw new IOException("Espace libre insuffisant. Prévoir environ "+Size(required)+" pour l'archive et sa préparation temporaire.");}
+        long required=MigrationPlan.Describe(plan).RequiredBytes;string driveRoot=Path.GetPathRoot(full);if(driveRoot.Length==3){var drive=new DriveInfo(driveRoot);if(drive.AvailableFreeSpace<required)throw new IOException("Espace libre insuffisant. Prévoir environ "+Size(required)+" pour l'archive et sa préparation temporaire.");}
         string stage=Stage(parent),zipPath=Path.Combine(stage,"payload.zip"),partial=full+"."+Guid.NewGuid().ToString("N")+".partial";var result=new UserMigrationResult();
         try{
             var written=new List<UserMigrationFile>();using(var zip=ZipFile.Open(zipPath,ZipArchiveMode.Create))foreach(var file in plan.Files){
@@ -215,10 +213,11 @@ public static class UserMigrationEngine {
                 }catch(Exception ex){if(!(ex is IOException||ex is UnauthorizedAccessException))throw;if(entry!=null)throw new IOException("Erreur pendant l'écriture de l'archive. Aucune archive finale n'a été publiée.",ex);result.Failed++;AddIssue(result.Details,"Non sauvegardé : "+file.Source+" — "+ex.Message);}
                 if(progress!=null&&(result.Copied%20==0))progress.Report("Sauvegarde : "+result.Copied+" fichier(s) • "+Size(result.Bytes));
             }
+            if(result.Copied==0)throw new IOException("Aucun fichier sauvegardé. Vérifiez les accès aux fichiers avant de réessayer.");
             plan.Files=written;foreach(string issue in plan.Issues)AddIssue(result.Details,issue);result.Failed+=plan.Issues.Count;
             plan.Issues=result.Details.ToList();using(var zip=ZipFile.Open(zipPath,ZipArchiveMode.Update)){var manifest=zip.CreateEntry("manifest.json",CompressionLevel.Optimal);using(var writer=new StreamWriter(manifest.Open(),new UTF8Encoding(false)))writer.Write(Json().Serialize(plan));}
             using(var validation=ZipFile.OpenRead(zipPath))ValidateManifest(plan,validation);
-            if(progress!=null)progress.Report("Chiffrement et protection de l'archive…");Encrypt(zipPath,partial,password,token);token.ThrowIfCancellationRequested();File.Move(partial,full);result.Archive=full;AddIssue(result.Details,"Archive chiffrée AES-256, authentifiée HMAC-SHA256. Conservez son mot de passe.");if(!String.IsNullOrWhiteSpace(plan.OutlookNotes))result.Details.Add("\r\n"+plan.OutlookNotes);return result;
+            if(progress!=null)progress.Report("Chiffrement et protection de l'archive…");Encrypt(zipPath,partial,password,token);token.ThrowIfCancellationRequested();File.Move(partial,full);result.Archive=full;AddIssue(result.Details,"Archive chiffrée AES-256, intégrité vérifiée par relecture HMAC-SHA256. Conservez son mot de passe.");if(!String.IsNullOrWhiteSpace(plan.OutlookNotes))result.Details.Add("\r\n"+plan.OutlookNotes);return result;
         }finally{if(File.Exists(partial))File.Delete(partial);CleanStage(stage);}
     }
     public static UserMigrationArchive OpenArchive(string archive,string password,CancellationToken token,IProgress<string> progress){
@@ -227,7 +226,7 @@ public static class UserMigrationEngine {
             using(var input=new FileStream(archive,FileMode.Open,FileAccess.Read,FileShare.Read)){
                 string tempRoot=Path.GetPathRoot(stage);if(tempRoot.Length==3&&new DriveInfo(tempRoot).AvailableFreeSpace<input.Length)throw new IOException("Espace temporaire insuffisant pour ouvrir l'archive : prévoir au moins "+Size(input.Length)+" sur "+tempRoot);
                 if(input.Length<HeaderLength+TagLength+16)throw new IOException("Archive DeskRelay invalide ou tronquée.");byte[] header=new byte[HeaderLength];int offset=0;while(offset<header.Length){int read=input.Read(header,offset,header.Length-offset);if(read==0)throw new IOException("En-tête incomplet.");offset+=read;}
-                if(!header.Take(8).SequenceEqual(Magic)||BitConverter.ToInt32(header,8)!=Iterations)throw new IOException("Format d'archive non pris en charge.");keys=Keys(password,header.Skip(12).Take(32).ToArray());long signedLength=input.Length-TagLength;byte[] actual=Mac(input,signedLength,keys.Skip(32).ToArray(),token),expected=new byte[TagLength];int total=0;while(total<expected.Length){int n=input.Read(expected,total,expected.Length-total);if(n==0)throw new IOException("Signature tronquée.");total+=n;}int difference=0;for(int i=0;i<TagLength;i++)difference|=actual[i]^expected[i];if(difference!=0)throw new CryptographicException("Mot de passe incorrect ou archive endommagée. Aucun fichier n'a été restauré.");
+                if(!header.Take(8).SequenceEqual(Magic)||BitConverter.ToInt32(header,8)!=Iterations)throw new IOException("Format d'archive non pris en charge.");keys=Keys(password,header.Skip(12).Take(32).ToArray());long signedLength=input.Length-TagLength;VerifyTag(input,keys,token);
                 input.Position=HeaderLength;using(var aes=Aes.Create()){aes.Key=keys.Take(32).ToArray();aes.IV=header.Skip(44).Take(16).ToArray();aes.Mode=CipherMode.CBC;aes.Padding=PaddingMode.PKCS7;using(var crypto=new CryptoStream(new LimitedReadStream(input,signedLength-HeaderLength),aes.CreateDecryptor(),CryptoStreamMode.Read))using(var output=new FileStream(zip,FileMode.CreateNew,FileAccess.Write,FileShare.None))Copy(crypto,output,token);}
             }
             UserMigrationManifest manifest;using(var payload=ZipFile.OpenRead(zip)){var item=payload.GetEntry("manifest.json");if(item==null||item.Length>ManifestLimit)throw new IOException("Descriptif de migration absent ou trop volumineux.");using(var reader=new StreamReader(item.Open(),new UTF8Encoding(false,true)))manifest=Json().Deserialize<UserMigrationManifest>(reader.ReadToEnd());ValidateManifest(manifest,payload);}
@@ -263,7 +262,24 @@ public static class UserMigrationEngine {
         foreach(var need in required)if(need.Key.Length==3&&new DriveInfo(need.Key).AvailableFreeSpace<need.Value)throw new IOException("Espace libre insuffisant sur "+need.Key+" : "+Size(need.Value)+" nécessaires pour les fichiers sélectionnés.");
         var result=new UserMigrationResult();try{using(var zip=ZipFile.OpenRead(archive.ZipPath))foreach(var file in selected){
             token.ThrowIfCancellationRequested();string target=Under(targets[file.FolderId],file.Relative,file.Directory),temp=null;
-            try{if(file.Directory){System.IO.Directory.CreateDirectory(target);CheckRoot(target);continue;}if(File.Exists(target)||System.IO.Directory.Exists(target)){result.Existing++;AddIssue(result.Details,"Déjà présent, conservé : "+target);continue;}string parent=Path.GetDirectoryName(target);System.IO.Directory.CreateDirectory(parent);CheckRoot(parent);temp=Path.Combine(parent,".deskrelay-"+Guid.NewGuid().ToString("N")+".tmp");
+            try{if(file.Directory){System.IO.Directory.CreateDirectory(target);CheckRoot(target);continue;}if(File.Exists(target)||System.IO.Directory.Exists(target)){
+                    CheckRoot(target);
+                    bool same=false;
+                    if(File.Exists(target)&&new FileInfo(target).Length==file.Length){
+                        using(var existing=File.OpenRead(target)){
+                            long length;
+                            string digest=CopyHash(existing,null,token,out length);
+                            same=length==file.Length&&String.Equals(digest,file.Sha256,StringComparison.OrdinalIgnoreCase);
+                        }
+                    }
+                    result.Existing++;
+                    if(same)result.Identical++;
+                    else {
+                        result.Conflicts++;
+                        AddIssue(result.Details,"Conflit — original conservé, à comparer : "+target);
+                    }
+                    continue;
+                }string parent=Path.GetDirectoryName(target);System.IO.Directory.CreateDirectory(parent);CheckRoot(parent);temp=Path.Combine(parent,".deskrelay-"+Guid.NewGuid().ToString("N")+".tmp");
                 using(var input=zip.GetEntry(EntryName(file)).Open())using(var output=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){long length;string hash=CopyHash(input,output,token,out length);if(length!=file.Length||!String.Equals(hash,file.Sha256,StringComparison.OrdinalIgnoreCase))throw new IOException("Vérification SHA-256 échouée.");output.Flush(true);}
                 CheckRoot(parent);File.SetLastWriteTimeUtc(temp,new DateTime(file.ModifiedUtc,DateTimeKind.Utc));File.Move(temp,target);temp=null;result.Copied++;result.Bytes+=file.Length;
             }catch(Exception ex){if(!(ex is IOException||ex is UnauthorizedAccessException||ex is InvalidDataException))throw;result.Failed++;AddIssue(result.Details,"Non restauré : "+target+" — "+ex.Message);}finally{if(temp!=null&&File.Exists(temp))File.Delete(temp);}

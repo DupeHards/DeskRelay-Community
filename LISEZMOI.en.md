@@ -1,6 +1,12 @@
-# DeskRelay 0.2.0 — User guide
+# DeskRelay 0.3.0 preview — User guide
 
-[Français](LISEZMOI.md) · [Roadmap](ROADMAP.en.md) · [Download](https://github.com/DupeHards/DeskRelay-Community/releases/tag/v0.2.0)
+[Français](LISEZMOI.md) · [Roadmap](ROADMAP.en.md)
+
+**Preview** — Test in a separate folder with a copy of your data. The agent deployment module has been removed. Older records remain in the database. Printer management and Windows maintenance are still available.
+
+## Standalone mode and retry
+
+Run DeskRelay.exe without a server or agent. Before confirming a backup, check the selected profiles, size, destination and warnings. The storage estimate includes temporary files. After an interrupted restore, reopen the same archive and select the same destinations. DeskRelay compares existing files by size and SHA-256. Identical files are skipped. Conflicts are listed and kept intact. Compare them manually or restore into a separate profile. A failed backup must be restarted with a new archive.
 
 ## First run
 
@@ -26,12 +32,12 @@ Under **Échanges et sauvegardes**, save a complete JSON backup before changing 
 1. In **Audit**, choose a protected working folder and select **Nouvel audit**. Collect the workstation information. Note any incomplete sections.
 2. To resume, select the same folder and existing session. Avoid concurrent changes until you have tested shared access.
 3. **Outils réseau** helps check connectivity for an authorized device. A missing reply is inconclusive. To include a completed inventory, use **Ajouter à l’audit** in **Scan réseau** and check **Scans réseau** in the audit.
-4. Choose **Terminer l’audit** and save the Excel workbook. Check the machine records and any missing fields. Keep the session folder for future exports.
+4. Review the partial count. Double-click an incomplete record to see details. If another PC changes an incomplete record, refresh before exporting. Choose **Terminer l’audit** and save the Excel workbook. Check the machine records and any missing fields. Keep the session folder for future exports.
 
 ## Replace a workstation
 
 1. On the old PC, close applications and ensure required cloud files are available offline. In **Migration de poste → Sauvegarder le poste**, select **Scanner le poste**. Review each profile, folder and printer. Include classic Outlook data if needed.
-2. Save the archive to a separate drive or protected share with enough space. Choose a password of at least 12 characters. DeskRelay cannot recover it.
+2. Save the archive to a separate drive or protected share with enough space. Choose a password of at least 12 characters. DeskRelay cannot recover it. The encrypted archive is read back before it receives its final name. Check the report for skipped files.
 3. On the new PC, sign in once to create the destination profile. Open and verify the archive. Match each source profile to its intended destination. Restore a small selection and open the files before continuing. Existing files are kept. Review skipped items and errors.
 4. Look under `Documents\DeskRelay-Restauration` for folders outside profiles. Reattach PST files from `Documents\DeskRelay-Outlook` in classic Outlook and reconnect accounts.
 5. **Reprendre les imprimantes** handles RAW TCP/IP queues and shared connections when drivers are available. Review USB, WSD and LPR queues manually. **Applications et comptes** helps compare versions. Copied application folders may still require an installer and license.
@@ -42,12 +48,10 @@ Protect and back up `DeskRelay-data.json` beside the application. Keep databases
 
 Store the password separately and retain the originals until verified. The 0.2.0 `.deskrelaymig` format cannot read older archives. Keep the original application for those files.
 
-## Windows maintenance and GLPI
+## Windows maintenance
 
 **Maintenance Windows** acts on the local PC. Review services, updates and installed software. Read the log and plan for a restart before making changes. Save work and prepare a rollback before uninstalling anything.
 
-In **Agent GLPI**, use **Vérifier la présence** to check local installation. An inconclusive result requires another check. Confirm actual inventory delivery on the server. The public executable lacks the deployment template.
-
 ## Custom builds
 
-Run `.\sources\build.ps1` from the source root in Windows PowerShell. The build uses the x64 .NET Framework compiler. The supplied driver catalog is empty. Optional resources for internal builds are `sources/Drivers.zip` with its corresponding catalog and `sources/GlpiTemplate.vbs`. GLPI deployment is unavailable without a template. Keep customized builds private.
+Run `.\sources\build.ps1` from the source root in Windows PowerShell. The build uses the x64 .NET Framework compiler. The supplied driver catalog is empty. Internal builds can include a private Drivers.zip and a matching catalog.

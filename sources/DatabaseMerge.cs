@@ -104,7 +104,7 @@ internal sealed class DatabaseMerge {
                 skipped++;report.AppendLine("  Site introuvable, fiche ignorée : « "+row.Title+" » — "+Scope(row.Group,row.Site));continue;
             }
             row.Group=site.group;row.Site=site.name;
-            if(row.Kind=="Equipment"&&row.Category=="Agent GLPI")try{row.Address=GlpiAgentEngine.Tag(row.Address);}
+            if(row.Kind=="Equipment"&&row.Category=="Agent GLPI")try{row.Address=EquipmentValidation.Tag(row.Address);}
             catch(ArgumentException){skipped++;report.AppendLine("  Tag GLPI invalide, fiche ignorée — "+Scope(row.Group,row.Site));continue;}
 
             string original=row.Id;

@@ -14,15 +14,8 @@ using System.Web.Script.Serialization;
 using System.Globalization;
 using System.Runtime.InteropServices;
 
-public class NetworkScanDevice {
-    public string Name="",IP="",CPU="",RAM="",Memory="",Disk="",Serial="",MAC="",Model="",OS="",Domain="",BIOS="",Adapters="",State="",Detail="";
-    public string SystemRole="";
-    public bool Detected,Hardware,AccessDenied;
-    public string[] Cells(){return new[]{Name,IP,State,CPU,RAM,Serial,MAC,Model,Memory,Disk,OS,Domain,BIOS,Adapters,Detail};}
-    public string Report(){return String.Join("\r\n",Cells().Select((value,i)=>NetworkScanEngine.Headers[i]+" : "+(String.IsNullOrWhiteSpace(value)?"Non disponible":value)));}
-}
 public static class NetworkScanEngine {
-    public static readonly string[] Headers={"Nom","IP","État","Processeur","RAM totale","N° de série","MAC (IP cible)","Fabricant / modèle","Détail RAM","Stockage","Système","Domaine / groupe","BIOS","Interfaces réseau","Détails / limites"};
+    public static readonly string[] Headers=NetworkScanDevice.Headers;
     public static uint Number(string value){var ip=IPv4(value);var b=ip.GetAddressBytes();return ((uint)b[0]<<24)|((uint)b[1]<<16)|((uint)b[2]<<8)|b[3];}
     public static IPAddress IPv4(string input){var parts=(input??"").Trim().Split('.');byte n;if(parts.Length!=4||parts.Any(p=>p.Length==0||p.Length>3||p.Any(c=>c<'0'||c>'9')||!Byte.TryParse(p,out n)))throw new ArgumentException("Adresse IPv4 attendue (ex. 192.0.2.1).");return IPAddress.Parse(String.Join(".",parts.Select(p=>Byte.Parse(p).ToString())));}
     public static List<string> ParseRange(string input){

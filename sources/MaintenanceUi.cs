@@ -241,7 +241,7 @@ public sealed class MaintenanceWorkspace : ThemedWorkspace {
 public partial class MainForm {
     MaintenanceWorkspace maintenanceWorkspace;
     void AddMaintenanceNavigation(Panel navigation,Panel printerWorkspace){
-        var button=new Button{Name="MaintenanceNavigation",Text="Maintenance Windows"};button.SetBounds(14,340,162,44);navigation.Controls.Add(button);ImpAppearance.Apply(navigation);
+        var button=new Button{Name="MaintenanceNavigation",Text="Maintenance Windows"};button.SetBounds(14,396,162,44);navigation.Controls.Add(button);ImpAppearance.Apply(navigation);
         maintenanceWorkspace=new MaintenanceWorkspace{Visible=false,Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right};
         maintenanceWorkspace.SetBounds(navigation.Right,0,ClientSize.Width-navigation.Right,ClientSize.Height);Controls.Add(maintenanceWorkspace);
         var previousSwitch=switchWorkspace;switchWorkspace=delegate(bool tools){maintenanceWorkspace.Hide();previousSwitch(tools);};

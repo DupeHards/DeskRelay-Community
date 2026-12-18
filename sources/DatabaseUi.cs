@@ -114,7 +114,7 @@ public partial class MainForm {
         var group=new ThemedComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=216};
         var site=new ThemedComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=218};
         var category=new ThemedComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=154};
-        category.Items.AddRange(new object[]{"Toutes catégories","Imprimante","PACS","Modalité","Emplacement réseau","Poste Windows","Autre"});if(!procedure)category.Items.Insert(category.Items.Count-1,"Agent GLPI");category.SelectedIndex=0;
+        category.Items.AddRange(new object[]{"Toutes catégories","Imprimante","PACS","Modalité","Emplacement réseau","Poste Windows","Autre"});category.SelectedIndex=0;
         var search=new TextBox{Width=227,AccessibleName="Rechercher"};filters.Controls.AddRange(new Control[]{group,site,category,DatabaseLabel("Recherche"),search});
         var actions=DatabaseRow();grid.Controls.Add(actions,0,1);
         var split=new SplitContainer{Dock=DockStyle.Fill,SplitterWidth=7,Margin=new Padding(0,0,0,6)};
@@ -138,12 +138,6 @@ public partial class MainForm {
             if(running||!available())return;
             var row=modify?selected():null;if(modify&&row==null)return;
             if(procedure){save(EditProcedure(row,group.SelectedIndex>0?(string)group.SelectedItem:null,site.SelectedIndex>0?(string)site.SelectedItem:null));return;}
-            if(row!=null&&row.Category=="Agent GLPI"||row==null&&Equals(category.SelectedItem,"Agent GLPI")){
-                var target=row==null?context():catalog.sites.FirstOrDefault(s=>s.group==row.Group&&s.name==row.Site);
-                if(target==null){MessageBox.Show(this,"Choisissez un groupe et un site pour le tag GLPI.","Agent GLPI");return;}
-                var existing=row??knowledgeStore.Entries.FirstOrDefault(r=>r.Kind=="Equipment"&&r.Category=="Agent GLPI"&&r.Group==target.group&&r.Site==target.name);
-                save(EditAgentTag(target,existing));return;
-            }
             if(row is PrinterKnowledgeEntry||row==null&&Equals(category.SelectedItem,"Imprimante")){
                 var target=row==null?context():catalog.sites.FirstOrDefault(s=>s.group==row.Group&&s.name==row.Site);
                 if(target==null){MessageBox.Show(this,"Choisissez le groupe et le site de l’imprimante.","Base de données");return;}
@@ -180,7 +174,7 @@ public partial class MainForm {
         update=delegate{
             var row=selected();add.Enabled=available()&&catalog.sites.Count>0;change.Enabled=delete.Enabled=available()&&row!=null;copy.Enabled=row!=null;test.Enabled=false;
             if(row!=null){var target=ResolveKnowledgeTarget(row);try{if(target.Category!="Agent GLPI"){EquipmentEndpoint.Parse(target.Address,target.Port);test.Enabled=true;}}catch{}}
-            if(!procedure)add.Text=Equals(category.SelectedItem,"Imprimante")?"+ Ajouter une imprimante":Equals(category.SelectedItem,"Agent GLPI")?"Renseigner le tag GLPI":"+ Ajouter un équipement";
+            if(!procedure)add.Text=Equals(category.SelectedItem,"Imprimante")?"+ Ajouter une imprimante":"+ Ajouter un équipement";
             var linked=row==null||String.IsNullOrWhiteSpace(row.EquipmentId)?null:ResolveKnowledgeTarget(row);
             detail.Text=row==null?"Sélectionnez une fiche pour consulter ses détails.":KnowledgeStore.Text(row)+(linked==null?"":"\r\n\r\nÉQUIPEMENT ASSOCIÉ\r\n"+(linked.Id==null?"Équipement indisponible. Modifiez la procédure pour la réassocier.":KnowledgeStore.Text(linked)));
         };
@@ -190,7 +184,7 @@ public partial class MainForm {
                 var item=new ListViewItem(new[]{row.Title,row.Category,row.Site,row.Group}){Tag=row};list.Items.Add(item);if(old!=null&&old.Id==row.Id)item.Selected=true;
             }}finally{list.EndUpdate();}
             list.EmptyMessage=available()?"Aucune fiche pour les filtres sélectionnés.":"Base indisponible. Cliquez sur Actualiser.";
-            summary.Text=list.Items.Count+" fiche(s) • "+(procedure?"Procédures":Equals(category.SelectedItem,"Agent GLPI")?"Un tag par site. Choisissez le groupe et le site pour le renseigner.":"Choisissez une catégorie, un groupe et un site pour ajouter une imprimante ou un tag GLPI.");
+            summary.Text=list.Items.Count+" fiche(s) • "+(procedure?"Procédures":"Choisissez une catégorie, un groupe et un site pour ajouter un équipement.");
             ImpAppearance.Rows(list);update();
         };
         Action<string> fillSites=previous=>{
@@ -210,19 +204,4 @@ public partial class MainForm {
             group.SelectedItem=previous;if(group.SelectedIndex<0)group.SelectedIndex=0;fillSites(previousSite);binding=false;render();
         };
     }
-    KnowledgeEntry EditAgentTag(SiteConfig target,KnowledgeEntry original){
-        using(var window=new Form{Text="Tag Agent GLPI",ClientSize=new Size(530,175),StartPosition=FormStartPosition.CenterParent,Font=Font,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false}){
-            var context=new Label{Text=target.group+" / "+target.name,Bounds=new Rectangle(16,14,498,24),AutoEllipsis=true};
-            var caption=new Label{Text="Tag GLPI",AutoSize=true,Location=new Point(16,52)};
-            var input=new TextBox{Name="GlpiTag",Text=original==null?"":original.Address,MaxLength=80,Bounds=new Rectangle(125,47,389,28)};
-            var save=new Button{Text="Enregistrer",Bounds=new Rectangle(204,118,145,36)};
-            var cancel=new Button{Text="Annuler",DialogResult=DialogResult.Cancel,Bounds=new Rectangle(365,118,149,36)};
-            KnowledgeEntry result=null;
-            save.Click+=delegate{try{result=new KnowledgeEntry{Id=original==null?Guid.NewGuid().ToString("N"):original.Id,Kind="Equipment",Category="Agent GLPI",Title="Agent GLPI",Group=target.group,Site=target.name,Address=GlpiAgentEngine.Tag(input.Text),Updated=DateTime.Now.ToString("dd/MM/yyyy HH:mm")};window.DialogResult=DialogResult.OK;}catch(ArgumentException ex){MessageBox.Show(window,ex.Message,"Tag GLPI");}};
-            window.Controls.AddRange(new Control[]{context,caption,input,save,cancel});window.AcceptButton=save;window.CancelButton=cancel;
-            ImpAppearance.Dialog(window);ImpAppearance.StrongWorkspace(window);return window.ShowDialog(this)==DialogResult.OK?result:null;
-        }
-    }
 }
-
-

@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $bytes = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'DeskRelay.exe'))
 $app = [Reflection.Assembly]::Load($bytes)
-if ($app.GetName().Version.ToString() -ne '0.2.0.0') { throw 'Unexpected version' }
+if ($app.GetName().Version.ToString() -ne '0.3.0.0') { throw 'Unexpected version' }
 if ($app.GetManifestResourceNames() -match '\.(vbs|png)$') { throw 'Custom resources found' }
 Add-Type -AssemblyName System.IO.Compression
 $zip = [IO.Compression.ZipArchive]::new($app.GetManifestResourceStream('Drivers.zip'))

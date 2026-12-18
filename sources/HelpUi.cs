@@ -14,17 +14,17 @@ public partial class MainForm {
         var topics=new ListBox{Name="HelpTopics",Dock=DockStyle.Fill};
         var guide=new RichTextBox{Name="HelpGuide",Dock=DockStyle.Fill,ReadOnly=true,DetectUrls=false,BorderStyle=BorderStyle.FixedSingle};
         split.Panel1.Controls.Add(topics);split.Panel2.Controls.Add(guide);layout.Controls.Add(DatabaseLabel("Contactez votre équipe support. Indiquez le poste, le site et le résultat affiché."),0,3);
-        string[] titles={"Prise en main","Imprimantes","Outils réseau","Scan Réseau","Migration de poste","Maintenance Windows","Agent GLPI","Audit","Base de données","Paramètres"};
+        string[] titles={"Prise en main","Imprimantes","Outils réseau","Scan Réseau","Migration de poste","Maintenance Windows","Audit","Base de données","Paramètres"};
         string[] content={
 @"PRISE EN MAIN
 
-DeskRelay regroupe l’impression, le diagnostic, la migration et la maintenance. Windows demande les droits administrateur au lancement. Gardez DeskRelay-data.json à côté de l’exécutable.
+DeskRelay regroupe l’impression, la migration et l’audit, avec des outils de diagnostic et de maintenance. Windows demande les droits administrateur au lancement. Gardez DeskRelay-data.json à côté de l’exécutable.
 
 1. Dans Base de données > Groupes et sites, créez un groupe puis ses sites.
 2. Dans Équipements, ajoutez les fiches utiles : imprimante, poste Windows, PACS, modalité, emplacement réseau ou autre.
 3. Choisissez le module dans la barre latérale. Le périmètre groupe/site permet de retrouver vos équipements.
 
-Les opérations de maintenance concernent le PC local. Le déploiement GLPI permet de cibler des postes Windows distants déclarés.",
+Les opérations de maintenance concernent le PC local.",
 @"IMPRIMANTES
 
 Découvrir les imprimantes : lancez un scan TCP 9100 sur la plage locale, puis confirmez le modèle affiché. Choisissez le nom de la file, le pilote, le bac et le format. Utilisez un pilote intégré, déjà installé ou un paquet constructeur. L’enregistrement dans un groupe et un site est facultatif.
@@ -54,6 +54,8 @@ Après un scan complet, « Ajouter à l’audit » transfère toutes les adresse
 
 Sur l’ancien PC, fermez les applications et lancez le scan du poste. Validez les applications, imprimantes et dossiers repérés sur les disques. Cochez les profils, puis créez une archive chiffrée sur un disque ou un partage réseau. Conservez le mot de passe.
 
+La sauvegarde relit et contrôle l’intégrité de l’archive avant de la publier. Consultez le bilan des fichiers omis.
+
 Sur le nouveau PC, ouvrez et vérifiez l’archive. Associez les profils et sélectionnez les fichiers à restaurer. Les dossiers applicatifs sélectionnés sont récupérés dans Documents\DeskRelay-Restauration.
 
 Reprendre les imprimantes permet de recréer les files RAW TCP/IP et les connexions aux partages. Applications et comptes compare les versions installées, lance un installateur choisi et ouvre les guides de synchronisation Chrome et Edge.
@@ -72,20 +74,11 @@ Nettoyage : ouvrez les catégories de Nettoyage de disque ou lancez le nettoyage
 Logiciels installés : recherchez une entrée et lancez son désinstallateur, en mode silencieux lorsqu’il est pris en charge.
 
 Le journal affiche les sorties et la durée des opérations. Décochez « Suivre la sortie » pour relire le journal sans revenir automatiquement aux dernières lignes. Vous pouvez copier le journal pour le joindre à un ticket.",
-@"AGENT GLPI
-
-1. Dans Base de données > Équipements, sélectionnez la catégorie Agent GLPI, le groupe et le site. Renseignez le tag du site (par exemple SITE_EXEMPLE).
-2. Dans Agent GLPI, choisissez ce site et cliquez sur Installer. Par défaut la cible est le PC courant. Si un modèle GLPI a été intégré à la compilation, le VBS est préparé avec le tag choisi, sans modifier le modèle.
-3. Pour un lot distant, créez les fiches Poste Windows, activez le mode distant et cochez les cibles. Chaque poste utilise le tag de son site. WinRM et les droits administrateur distants sont nécessaires.
-
-Le script d’origine télécharge GLPI Agent 1.2 depuis GitHub. Il peut désinstaller FusionInventory et ajouter une exception au pare-feu. Un GLPI Agent déjà présent est laissé en place.
-
-Vérifier la présence interroge le service et les entrées d’installation Windows. Non vérifiable ne signifie pas absent. Un service en cours ne prouve pas que le serveur a reçu l’inventaire.",
 @"AUDIT
 
 1. Dans Audit, sélectionnez le dossier de travail et cliquez sur « Nouvel audit ». Pour intervenir sur plusieurs machines, choisissez un partage accessible en écriture depuis les machines concernées.
 2. Ouvrez DeskRelay sur chaque poste ou serveur Windows, sélectionnez le même dossier puis l’audit en cours. Choisissez si besoin un groupe / cabinet et un site de la base, puis cliquez sur « Inventorier ce PC ». Un nouveau relevé du même PC actualise sa ligne.
-3. Cliquez sur « Terminer l’audit » pour enregistrer le classeur Excel. Le dossier conserve la session afin de pouvoir réexporter le rapport.
+3. Vérifiez les relevés partiels par double-clic. Cliquez sur « Terminer l’audit » pour enregistrer le classeur Excel. Le dossier conserve la session afin de pouvoir réexporter le rapport.
 
 Le rapport contient le matériel, le réseau, le système, les logiciels enregistrés, les services et les mises à jour disponibles localement. Les collectes partielles sont signalées dans la feuille Machines.
 
@@ -105,9 +98,9 @@ Choisissez le thème Clair, Sombre ou Matrix. Cette préférence est enregistré
         };
         topics.Items.AddRange(titles);topics.SelectedIndexChanged+=delegate{if(topics.SelectedIndex>=0){guide.Text=content[topics.SelectedIndex];guide.Select(0,0);guide.ScrollToCaret();}};topics.SelectedIndex=0;
         openHelp=delegate{HideProductWorkspaces(printing);ActivateProductWorkspace(helpWorkspace,navigation,assistance);};
-        var previous=switchWorkspace;switchWorkspace=delegate(bool tools){glpiWorkspace.Hide();helpWorkspace.Hide();previous(tools);};
-        var previousKnowledge=openKnowledge;openKnowledge=delegate{glpiWorkspace.Hide();helpWorkspace.Hide();previousKnowledge();};
-        foreach(var button in navigation.Controls.OfType<Button>().Where(b=>b.Name=="MigrationNavigation"||b.Name=="NetworkScanNavigation"||b.Name=="MaintenanceNavigation"||b.Text=="Paramètres"))button.Click+=delegate{glpiWorkspace.Hide();helpWorkspace.Hide();};
+        var previous=switchWorkspace;switchWorkspace=delegate(bool tools){helpWorkspace.Hide();previous(tools);};
+        var previousKnowledge=openKnowledge;openKnowledge=delegate{helpWorkspace.Hide();previousKnowledge();};
+        foreach(var button in navigation.Controls.OfType<Button>().Where(b=>b.Name=="MigrationNavigation"||b.Name=="NetworkScanNavigation"||b.Name=="MaintenanceNavigation"||b.Text=="Paramètres"))button.Click+=delegate{helpWorkspace.Hide();};
         EventHandler theme=delegate{ImpAppearance.Apply(helpWorkspace);ImpAppearance.StrongWorkspace(helpWorkspace);if(helpWorkspace.Visible){ImpAppearance.Apply(navigation);ImpAppearance.Primary(assistance);}};
         ThemeSettings.Changed+=theme;helpWorkspace.Disposed+=delegate{ThemeSettings.Changed-=theme;};theme(null,EventArgs.Empty);
     }

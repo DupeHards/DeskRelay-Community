@@ -1,8 +1,8 @@
 # DeskRelay
 
-**Windows x64 · C# / Windows Forms · PowerShell · 0.2.0**
+**Windows x64 · C# / Windows Forms · PowerShell · 0.3.0 preview / préversion**
 
-[Download / Télécharger](https://github.com/DupeHards/DeskRelay-Community/releases/tag/v0.2.0) · [Portfolio](https://dupehards.github.io/#deskrelay)
+[Public release / Version publique 0.2.0](https://github.com/DupeHards/DeskRelay-Community/releases/tag/v0.2.0) · [Portfolio](https://dupehards.github.io/#deskrelay)
 
 ## English
 
@@ -10,7 +10,7 @@ DeskRelay helps a support technician replace a Windows PC. Record the original c
 
 [User guide](LISEZMOI.en.md) · [Roadmap](ROADMAP.en.md)
 
-| Task | Available in 0.2.0 |
+| Task | 0.3.0 preview |
 | --- | --- |
 | Printing | Group queues by site, choose drivers and check printer status. |
 | Network diagnostics | Check connectivity and export inventory results to Excel. |
@@ -18,7 +18,6 @@ DeskRelay helps a support technician replace a Windows PC. Record the original c
 | Migration | Restore selected folders and classic Outlook data to an existing profile. |
 | Windows maintenance | Review services, updates, installed software and operation logs. |
 | Local records | Manage equipment, link procedures and preview database merges. |
-| GLPI | Check agent presence. Deployment requires a custom build with a separate template. |
 
 **Before you start** — French interface, administrator rights, .NET Framework 4.8. The unsigned download starts with an empty database and includes no printer drivers. The English guide uses the French labels you will see on screen.
 
@@ -28,7 +27,7 @@ DeskRelay accompagne le remplacement d’un PC Windows. Le technicien relève la
 
 [Guide utilisateur](LISEZMOI.md) · [Feuille de route](ROADMAP.md)
 
-| Besoin | Fonctions disponibles en 0.2.0 |
+| Besoin | Préversion 0.3.0 |
 | --- | --- |
 | Impression | Regrouper les files par site, choisir les pilotes et contrôler l’état des imprimantes. |
 | Diagnostic réseau | Vérifier la connectivité et exporter les résultats d’inventaire vers Excel. |
@@ -36,7 +35,6 @@ DeskRelay accompagne le remplacement d’un PC Windows. Le technicien relève la
 | Migration | Restaurer des dossiers et des données Outlook classique dans un profil existant. |
 | Maintenance Windows | Consulter les services, les mises à jour, les logiciels et le journal des opérations. |
 | Base locale | Gérer les équipements, lier des procédures et prévisualiser une fusion de bases. |
-| GLPI | Vérifier la présence de l’agent. Le déploiement nécessite une compilation avec un modèle séparé. |
 
 **Avant de commencer** — Interface française, droits administrateur et .NET Framework 4.8 requis. La version non signée démarre avec une base vierge et ne fournit aucun pilote.
 
@@ -47,8 +45,15 @@ Windows PowerShell 5.1 · Windows x64 · .NET Framework 4.8
 ```powershell
 .\sources\build.ps1
 .\Test-Package.ps1
+.\Test-Workflows.ps1
 ```
 
 The test checks the package version, bundled resources and empty database. Hardware and migration tests are tracked in the roadmap.
 
 Le test contrôle la version, les ressources intégrées et la base vierge. La feuille de route détaille les essais matériels et les tests de migration prévus.
+
+## Architecture
+
+**Portable** runs without a server or agent. The host registers the standalone modules in `sources/Workspaces.cs`. The models and backup planning code in `sources/Core` compile independently of Windows Forms and are built into the same EXE. The agent and server are planned for later releases.
+
+**Portable** fonctionne sans serveur ni agent. L’application assemble ses modules dans `sources/Workspaces.cs`. Les modèles et la préparation de la sauvegarde dans `sources/Core` se compilent indépendamment de Windows Forms et sont intégrés au même EXE. L’agent et le serveur sont prévus pour les versions suivantes.

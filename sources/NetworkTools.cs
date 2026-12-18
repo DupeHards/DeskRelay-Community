@@ -197,7 +197,7 @@ public partial class MainForm {
         var navigation=new ThemedWorkspace{Name="Navigation"};navigationSurface=navigation;navigationRain=new MatrixRain();navigation.Paint+=delegate(object sender,PaintEventArgs e){PaintMatrixBackground(navigation,navigationRain,e.Graphics);};FormClosed+=delegate{navigationRain.Dispose();};navigation.SetBounds(0,0,190,ClientSize.Height);navigation.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left;
         brand.Anchor=AnchorStyles.Top|AnchorStyles.Left;brand.SetBounds(14,18,162,78);brand.AccessibleName="Logo DeskRelay";
         var print=new Button{Text="Imprimantes"};print.SetBounds(14,116,162,44);
-        var network=new Button{Text="Outils réseau"};network.SetBounds(14,172,162,44);
+        var network=new Button{Text="Outils réseau"};network.SetBounds(14,284,162,44);
         var settings=new Button{Text="Paramètres"};settings.SetBounds(14,navigation.ClientSize.Height-106,162,40);settings.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;settings.Click+=delegate{OpenSettings();};
         var assistance=new Button{Text="? Aide"};assistance.SetBounds(14,navigation.ClientSize.Height-54,162,40);assistance.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;assistance.Click+=delegate{if(openHelp!=null)openHelp();};
         navigation.Controls.AddRange(new Control[]{brand,print,network,settings,assistance});Controls.Add(navigation);
@@ -277,15 +277,8 @@ public partial class MainForm {
         FormClosing+=delegate(object sender,FormClosingEventArgs e){if(toolBusy){e.Cancel=true;if(toolCancellation!=null)toolCancellation.Cancel();MessageBox.Show(this,"Arrêt du test en cours. Vous pourrez fermer la fenêtre dans quelques instants.");}};
         EventHandler restyle=delegate{ImpAppearance.Apply(toolsWorkspace);ImpAppearance.StrongWorkspace(toolsWorkspace);ImpAppearance.Apply(navigation);title.ForeColor=ImpAppearance.Ink;ImpAppearance.Primary(quick);ImpAppearance.Primary(toolsWorkspace.Visible?network:print);};
         ThemeSettings.Changed+=restyle;FormClosed+=delegate{ThemeSettings.Changed-=restyle;};
-        BuildKnowledgeWorkspace(navigation,printerWorkspace,print,network);
-        BuildMigrationWorkspace(navigation,printerWorkspace,print,network);
-        BuildNetworkScanWorkspace(navigation,printerWorkspace);
-        AddMaintenanceNavigation(navigation,printerWorkspace);
-        BuildApplicationSettings(navigation,printerWorkspace);
-        BuildAgentWorkspace(navigation,printerWorkspace);
-        BuildHelpWorkspace(navigation,printerWorkspace,assistance);
-        BuildAuditWorkspace(navigation,printerWorkspace);
-        foreach(Control workspace in new Control[]{maintenanceWorkspace,glpiWorkspace,auditWorkspace,knowledgeWorkspace,applicationSettingsWorkspace,helpWorkspace})
+        RegisterStandaloneModules(navigation,printerWorkspace,print,network,assistance);
+        foreach(Control workspace in new Control[]{maintenanceWorkspace,auditWorkspace,knowledgeWorkspace,applicationSettingsWorkspace,helpWorkspace})
             RegisterMatrixWorkspace(workspace);
         Disposed+=delegate{workspaceRain.Dispose();if(workspaceRainFrame!=null)workspaceRainFrame.Dispose();};
         switchWorkspace(false);

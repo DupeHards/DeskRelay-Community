@@ -54,7 +54,7 @@ public partial class MainForm {
         }
     }
     void BuildMigrationWorkspace(Panel navigation,Panel printerWorkspace,Button print,Button network){
-        var navigationButton=new Button{Text="Migration de poste",Name="MigrationNavigation"};navigationButton.SetBounds(14,284,162,44);navigation.Controls.Add(navigationButton);
+        var navigationButton=new Button{Text="Migration de poste",Name="MigrationNavigation"};navigationButton.SetBounds(14,172,162,44);navigation.Controls.Add(navigationButton);
         migrationWorkspace=new ThemedWorkspace{Name="MigrationWorkspace",Visible=false,Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right};migrationWorkspace.SetBounds(190,0,ClientSize.Width-190,ClientSize.Height);Controls.Add(migrationWorkspace);migrationWorkspace.Paint+=delegate(object sender,PaintEventArgs e){PaintMatrixBackground(migrationWorkspace,toolsRain,e.Graphics);};
         var title=new Label{Text="Migration de poste",Font=new Font("Segoe UI",22,FontStyle.Bold),AutoSize=true,Location=new Point(28,22)};
         const string workstationSubtitle="Profils, Outlook, fichiers et dossiers applicatifs dans une archive chiffrée, pour repartir sur un Windows sain.";
@@ -166,7 +166,18 @@ public partial class MainForm {
             bool includeOutlook=kinds.GetItemChecked(2);
             try{choices=selection();if(selectedInventory==null)throw new Exception("Validez le choix des applications et des imprimantes dans l’inventaire.");if(secret.Length<12||secret!=confirmPassword.Text)throw new Exception("Le mot de passe doit contenir au moins 12 caractères et les deux saisies doivent être identiques.");if(String.IsNullOrWhiteSpace(path)||!Path.IsPathRooted(path))throw new Exception("Choisissez le fichier de sauvegarde.");if(File.Exists(path))throw new Exception("Choisissez un nouveau nom d'archive pour conserver le fichier existant.");}catch(Exception ex){MessageBox.Show(this,ex.Message);return;}
             var inventory=selectedInventory;
-            await run(async token=>{var result=await Task.Run(()=>{var plan=UserMigrationEngine.ScanWorkstation(choices.Item1,choices.Item2,includeOutlook,token,updates);plan.Inventory=inventory;return UserMigrationEngine.Backup(plan,path,secret,token,updates);});report.Text=result.Report()+(inventory==null?"":"\r\n\r\n"+inventory.Report());progress.Text="Sauvegarde terminée : "+result.Copied+" fichier(s), "+result.Failed+" élément(s) non sauvegardé(s).";if(result.Failed>0)progress.ForeColor=ImpAppearance.Warning;pages.SelectedTab=reportPage;password.Clear();confirmPassword.Clear();});
+            await run(async token=>{
+                var plan=await Task.Run(()=>UserMigrationEngine.ScanWorkstation(choices.Item1,choices.Item2,includeOutlook,token,updates));
+                plan.Inventory=inventory;
+                token.ThrowIfCancellationRequested();
+                var preview=MigrationPlan.Describe(plan);
+                string summary=preview.Summary()+"\r\n\r\nDestination : "+path;
+                if(MessageBox.Show(this,summary+"\r\n\r\nCréer l’archive ?", "Avant sauvegarde",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){
+                    progress.Text="Sauvegarde annulée avant écriture.";
+                    return;
+                }
+                var result=await Task.Run(()=>UserMigrationEngine.Backup(plan,path,secret,token,updates));
+                report.Text=summary+"\r\n\r\n"+result.Report()+(inventory==null?"":"\r\n\r\n"+inventory.Report());progress.Text="Archive vérifiée : "+result.Copied+" fichier(s), "+result.Failed+" élément(s) non sauvegardé(s).";if(result.Failed>0)progress.ForeColor=ImpAppearance.Warning;pages.SelectedTab=reportPage;password.Clear();confirmPassword.Clear();});
         };
         inspect.Click+=async delegate{
             string path=archivePath.Text.Trim(),secret=restorePassword.Text;if(!File.Exists(path)){MessageBox.Show(this,"Choisissez une archive existante.");return;}
@@ -198,7 +209,7 @@ public partial class MainForm {
                 string summary=String.Join("\r\n",assigned.Select(p=>migrationArchive.Manifest.Profiles.Single(old=>old.Id==p.Key).Name+" → "+p.Value.Root))+"\r\n\r\nDossiers destinataires :\r\n"+String.Join("\r\n",targets.Values.Distinct());
                 if(MessageBox.Show(this,"Restaurer les fichiers avec ces associations ?\r\n\r\n"+summary+"\r\n\r\nLes fichiers déjà présents seront conservés. Consultez le bilan pour la reprise des applications et des imprimantes.","Confirmer la restauration",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
             }catch(Exception ex){MessageBox.Show(this,ex.Message,"Migration de poste");return;}
-            await run(async token=>{var result=await Task.Run(()=>UserMigrationEngine.Restore(migrationArchive,targets,token,updates));report.Text=result.Report();if(result.Failed>0||result.Cancelled)progress.ForeColor=ImpAppearance.Warning;progress.Text=result.Cancelled?"Restauration arrêtée. Consultez le bilan.":"Restauration terminée : "+result.Copied+" fichier(s), "+result.Existing+" conservé(s), "+result.Failed+" erreur(s).";pages.SelectedTab=reportPage;});
+            await run(async token=>{var result=await Task.Run(()=>UserMigrationEngine.Restore(migrationArchive,targets,token,updates));report.Text=result.Report();if(result.Failed>0||result.Conflicts>0||result.Cancelled)progress.ForeColor=ImpAppearance.Warning;progress.Text=result.Cancelled?"Restauration arrêtée. Consultez le bilan.":"Restauration terminée : "+result.Copied+" fichier(s), "+result.Identical+" identique(s), "+result.Conflicts+" conflit(s), "+result.Failed+" erreur(s).";pages.SelectedTab=reportPage;});
         };
         cancel.Click+=delegate{if(migrationCancellation!=null)migrationCancellation.Cancel();};
         foreach(var page in new[]{backupPage,restorePage}){page.AutoScroll=true;page.AutoScrollMinSize=new Size(1090,678);}

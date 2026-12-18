@@ -14,7 +14,7 @@ public partial class MainForm {
     readonly List<NetworkScanDevice> networkScanRows=new List<NetworkScanDevice>();
     string networkScanRange="",networkScanTime="";bool networkScanInterrupted;
     void BuildNetworkScanWorkspace(Panel navigation,Panel printerWorkspace){
-        var nav=new Button{Name="NetworkScanNavigation",Text="Scan Réseau"};nav.SetBounds(14,228,162,44);navigation.Controls.Add(nav);
+        var nav=new Button{Name="NetworkScanNavigation",Text="Scan Réseau"};nav.SetBounds(14,340,162,44);navigation.Controls.Add(nav);
         networkScanWorkspace=new ThemedWorkspace{Name="NetworkScanWorkspace",Visible=false,Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right};networkScanWorkspace.SetBounds(190,0,ClientSize.Width-190,ClientSize.Height);Controls.Add(networkScanWorkspace);networkScanWorkspace.Paint+=delegate(object sender,PaintEventArgs e){PaintMatrixBackground(networkScanWorkspace,toolsRain,e.Graphics);};
         var title=new Label{Text="Scan Réseau",Font=new Font("Segoe UI",22,FontStyle.Bold),AutoSize=true,Location=new Point(28,26)};
         var subtitle=new Label{Text="Repérez les équipements d'une plage IP et récupérez les informations matérielles accessibles.",AutoSize=true,Location=new Point(28,76)};

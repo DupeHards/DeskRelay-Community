@@ -46,10 +46,10 @@ public sealed class KnowledgeStore {
         if(!new[]{"PACS","Modalité","Emplacement réseau","Poste Windows","Agent GLPI","Autre","Imprimante"}.Contains(row.Category))throw new Exception("Choisissez une catégorie.");
         if(row.Category=="Agent GLPI"){
             if(row.Kind!="Equipment")throw new ArgumentException("Un tag Agent GLPI doit être enregistré comme équipement.");
-            row.Address=GlpiAgentEngine.Tag(row.Address);
+            row.Address=EquipmentValidation.Tag(row.Address);
         }
         int port;if(!String.IsNullOrWhiteSpace(row.Port)&&(!Int32.TryParse(row.Port,out port)||port<1||port>65535))throw new Exception("Le port doit être compris entre 1 et 65535, ou rester vide.");
-        if(row.Category=="Poste Windows"&&row.Kind=="Equipment")row.Address=GlpiAgentEngine.Target(row.Address);
+        if(row.Category=="Poste Windows"&&row.Kind=="Equipment")row.Address=EquipmentValidation.Target(row.Address);
         if(row.Category=="Emplacement réseau"&&row.Kind!="Procedure")EquipmentEndpoint.NetworkLocation(row.Address);
     }
     public static string Text(KnowledgeEntry row){
@@ -82,7 +82,7 @@ public class EquipmentEndpoint {
 public partial class MainForm {
     List<KnowledgeEntry> CurrentKnowledgeEntries(){return knowledgeStore.Entries.Where(r=>r.Kind!="Equipment").ToList();}
     List<KnowledgeEntry> AllEquipmentEntries(){
-        var result=new List<KnowledgeEntry>(knowledgeStore.Entries.Where(r=>r.Kind=="Equipment"));
+        var result=new List<KnowledgeEntry>(knowledgeStore.Entries.Where(r=>r.Kind=="Equipment"&&r.Category!="Agent GLPI"));
         if(catalog!=null)foreach(var site in catalog.sites)foreach(var printer in site.printers){
             bool shared=!String.IsNullOrWhiteSpace(printer.share);
             string address=shared?printer.share.TrimStart('\\').Split('\\')[0]:printer.ip;

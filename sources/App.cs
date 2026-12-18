@@ -53,9 +53,11 @@ public partial class MainForm : Form {
         Controls.AddRange(new Control[] {title, subtitle, sites, edit, reload, selectAll, selectNone, printers, install, status, log});
         title.Text = "DeskRelay";
         title.Font = new Font(Font.FontFamily, 17, FontStyle.Bold);
-        var brand = new ThemeLogo { SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Transparent, Anchor = AnchorStyles.Top | AnchorStyles.Right };
+        var brand = new PictureBox { SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Transparent, Anchor = AnchorStyles.Top | AnchorStyles.Right };
         brand.SetBounds(748, 12, 224, 78);
-        brand.Image = SystemIcons.Application.ToBitmap();
+        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        using(var stream=typeof(MainForm).Assembly.GetManifestResourceStream("DeskRelay.ico"))
+        using(var logo=new Icon(stream,128,128))brand.Image=logo.ToBitmap();
         Controls.Add(brand);
         var help = new Button { Text = "? Aide", Anchor = AnchorStyles.Top | AnchorStyles.Right };
         help.SetBounds(652, 56, 84, 32);

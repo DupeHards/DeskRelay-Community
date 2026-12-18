@@ -20,7 +20,6 @@ $references = @(
 
 $resources = @(
     'DriversCatalog.txt'
-    'GlpiAgent.ps1'
     'Install.ps1'
     'MigrationGuide.txt'
     'Shared.ps1'
@@ -30,6 +29,9 @@ $resources = @(
 $sources = @(
     'Administration.cs'
     'App.cs'
+    'Core\AuditContracts.cs'
+    'Core\MigrationContracts.cs'
+    'Core\MigrationPlan.cs'
     'AssemblyInfo.cs'
     'Appearance.cs'
     'ApplicationSettingsUi.cs'
@@ -40,8 +42,7 @@ $sources = @(
     'DatabaseMerge.cs'
     'DatabaseUi.cs'
     'Diagnostic.cs'
-    'GlpiAgent.cs'
-    'GlpiAgentUi.cs'
+    'Workspaces.cs'
     'Groups.cs'
     'HelpUi.cs'
     'Knowledge.cs'
@@ -64,7 +65,6 @@ $sources = @(
     'UnifiedStore.cs'
     'WindowsMaintenance.cs'
 )
-if (Test-Path -LiteralPath (Join-Path $PSScriptRoot "GlpiTemplate.vbs")) { $resources += "GlpiTemplate.vbs" }
 $arguments = @(
     '/nologo'
     '/target:winexe'
@@ -79,11 +79,20 @@ $arguments += $sources | ForEach-Object { Join-Path $PSScriptRoot $_ }
 $driverArchive = Join-Path $PSScriptRoot 'Drivers.zip'
 $temporaryArchive = !(Test-Path -LiteralPath $driverArchive)
 if ($temporaryArchive) {
+    Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $driverArchive = Join-Path ($PSScriptRoot) ([Guid]::NewGuid().ToString() + '.zip')
     $archive = [IO.Compression.ZipFile]::Open($driverArchive, [IO.Compression.ZipArchiveMode]::Create)
     $archive.Dispose()
 }
 $arguments += "/resource:$driverArchive,Drivers.zip"
-try { & $compiler @arguments } finally { if ($temporaryArchive) { Remove-Item -LiteralPath $driverArchive } }
+$icon = Join-Path $PSScriptRoot ([Guid]::NewGuid().ToString() + '.ico')
+try {
+    [IO.File]::WriteAllBytes($icon,[Convert]::FromBase64String([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'DeskRelay.ico.b64'))))
+    $arguments += "/win32icon:$icon"
+    $arguments += "/resource:$icon,DeskRelay.ico"
+    & $compiler @arguments
+} finally {
+    if (Test-Path -LiteralPath $icon) { Remove-Item -LiteralPath $icon }
+    if ($temporaryArchive) { Remove-Item -LiteralPath $driverArchive } }
 if ($LASTEXITCODE -ne 0) { throw 'Compilation échouée.' }

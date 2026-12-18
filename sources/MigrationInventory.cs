@@ -6,46 +6,6 @@ using System.Management;
 using System.Text;
 using System.Threading;
 
-public sealed class MigrationApplication {
-    public string Name, Version, Publisher, Folder, Executable;
-    public bool CopyFiles;
-}
-
-public sealed class MigrationPrinter {
-    public string Name, Driver, Port, Address;
-    public string Ip, Share, Tray, Paper;
-    public int TcpPort;
-}
-
-public sealed class MigrationDataRoot {
-    public string Path, Label;
-    public bool RootFiles;
-}
-
-public sealed class MigrationInventory {
-    public List<MigrationApplication> Applications=new List<MigrationApplication>();
-    public List<MigrationPrinter> Printers=new List<MigrationPrinter>();
-    public List<MigrationDataRoot> DataRoots=new List<MigrationDataRoot>();
-    public List<string> Issues=new List<string>();
-
-    public string Report(){
-        var report=new StringBuilder("INVENTAIRE DU POSTE SOURCE\r\n\r\nAPPLICATIONS SÉLECTIONNÉES\r\n");
-        foreach(var app in Applications)report.AppendLine(app.Name+" "+app.Version+" — "+(app.CopyFiles?"Dossier sélectionné pour la copie":"Inventaire")+
-            " — "+(String.IsNullOrWhiteSpace(app.Executable)?"Exécutable à retrouver":app.Executable));
-        if(Applications.Count==0)report.AppendLine("Aucune application sélectionnée.");
-        report.AppendLine().AppendLine("EXÉCUTABLES À RETROUVER");
-        var missing=Applications.Where(app=>String.IsNullOrWhiteSpace(app.Executable)).ToList();
-        foreach(var app in missing)report.AppendLine(app.Name+" "+app.Version+" — "+app.Publisher);
-        if(missing.Count==0)report.AppendLine("Aucun parmi les applications sélectionnées.");
-        report.AppendLine().AppendLine("IMPRIMANTES À RECONFIGURER");
-        foreach(var printer in Printers)report.AppendLine(printer.Name+" — "+printer.Driver+" — "+printer.Port+" — "+printer.Address);
-        if(Printers.Count==0)report.AppendLine("Aucune imprimante sélectionnée.");
-        if(DataRoots.Count>0){report.AppendLine().AppendLine("DISQUES ET DOSSIERS SÉLECTIONNÉS");foreach(var root in DataRoots)report.AppendLine(root.Label+" — "+root.Path);}
-        if(Issues.Count>0)report.AppendLine().AppendLine("LIMITES DE L’INVENTAIRE").AppendLine(String.Join("\r\n",Issues));
-        return report.ToString();
-    }
-}
-
 internal static class MigrationInventoryReader {
     public static MigrationInventory Scan(CancellationToken token,IProgress<string> progress,out List<UserMigrationProfile> profiles){
         var inventory=new MigrationInventory();
