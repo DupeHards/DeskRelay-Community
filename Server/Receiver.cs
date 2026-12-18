@@ -37,11 +37,11 @@ static class Receiver
             && c.Extensions.OfType<X509EnhancedKeyUsageExtension>().Any(e=>e.EnhancedKeyUsages.Cast<Oid>()
                 .Any(o=>o.Value==(server?"1.3.6.1.5.5.7.3.1":"1.3.6.1.5.5.7.3.2")));
     }
-    public static WebApplication Build(Store store,IPAddress address,int port,X509Certificate2 cert){
+    public static WebApplication Build(Store store,IPAddress address,int port,X509Certificate2 cert,bool diagnostics=false){
         if(!cert.HasPrivateKey || !Suitable(cert,true))throw new ArgumentException("Valid server certificate with private key required");
         var builder=WebApplication.CreateEmptyBuilder(new WebApplicationOptions{ApplicationName=typeof(Receiver).Assembly.GetName().Name});
         builder.Logging.AddSimpleConsole();
-        builder.Logging.SetMinimumLevel(LogLevel.Warning);
+        builder.Logging.SetMinimumLevel(diagnostics?LogLevel.Debug:LogLevel.Warning);
         builder.WebHost.UseKestrelCore().UseKestrelHttpsConfiguration().ConfigureKestrel(options=>{
             options.AddServerHeader=false;
             options.Limits.MaxRequestBodySize=Limit;

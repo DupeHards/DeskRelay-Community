@@ -64,6 +64,6 @@ class Program
                 default:throw new ArgumentException("Unexpected arguments");
             }
             return 0;
-        }catch(Exception e){Console.Error.WriteLine(e.GetBaseException().Message);return 1;}
+        }catch(Exception e){Console.Error.WriteLine(args is ["--self-test"]?e.ToString():e.GetBaseException().Message);return 1;}
     }
 }

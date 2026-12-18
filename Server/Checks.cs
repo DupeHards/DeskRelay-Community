@@ -9,11 +9,11 @@ static class Checks
 {
     static X509Certificate2 Make(bool server){
         using var key=RSA.Create(2048);
-        var req=new CertificateRequest("CN=localhost",key,HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1);
+        var req=new CertificateRequest(server?"CN=localhost":"CN=TestAgent",key,HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1);
+        req.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature,true));
         req.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(
             new OidCollection{new Oid(server?"1.3.6.1.5.5.7.3.1":"1.3.6.1.5.5.7.3.2")},true));
-        var names=new SubjectAlternativeNameBuilder();names.AddIpAddress(IPAddress.Loopback);
-        req.CertificateExtensions.Add(names.Build());
+        if(server){var names=new SubjectAlternativeNameBuilder();names.AddIpAddress(IPAddress.Loopback);req.CertificateExtensions.Add(names.Build());}
         using var leaf=req.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5),DateTimeOffset.UtcNow.AddHours(1));
         return X509CertificateLoader.LoadPkcs12(leaf.Export(X509ContentType.Pfx),"",X509KeyStorageFlags.UserKeySet);
     }
@@ -27,7 +27,7 @@ static class Checks
             using var other=Make(false);
             var device=Guid.NewGuid();var id=Guid.NewGuid();
             db.Change(device,Receiver.Fingerprint(client));
-            await using var app=Receiver.Build(db,IPAddress.Loopback,0,server);
+            await using var app=Receiver.Build(db,IPAddress.Loopback,0,server,true);
             if(tls)await app.StartAsync();
             var url=tls?app.Urls.Single()+"/v1/inventory":"https://localhost/v1/inventory";
             var peers=new Dictionary<HttpClient,X509Certificate2?>();
@@ -55,10 +55,13 @@ static class Checks
                     return status;
                 }
                 using var msg=new HttpRequestMessage(HttpMethod.Post,url);
+                msg.Headers.ExpectContinue=payload.Length>Receiver.Limit;
                 msg.Headers.Add("Idempotency-Key",id.ToString());
                 msg.Content=new ByteArrayContent(payload);
                 msg.Content.Headers.ContentType=new MediaTypeHeaderValue("application/json");
+                Console.WriteLine($"Testing HTTPS request ({payload.Length} bytes)");
                 using var response=await web.SendAsync(msg);
+                Console.WriteLine($"HTTP {(int)response.StatusCode}");
                 Check(response.IsSuccessStatusCode==(response.Headers.TryGetValues("X-DeskRelay-Ack",out var ack)&&ack.Single()==id.ToString()),"ack");
                 return (int)response.StatusCode;
             }
