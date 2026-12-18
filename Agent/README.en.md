@@ -37,10 +37,12 @@ Machine settings under `HKLM\SOFTWARE\Policies\DeskRelay\Agent` are refreshed ea
 | MaxSnapshots | Default 48, range 1–168. Maximum 2 MiB per record. Oldest removed first. |
 | IncludeSoftware | Default 0, set 1 for up to 2,000 software entries. |
 | Group, Site | Optional labels, 80 characters each. |
-| Endpoint, Thumbprint | Leave both empty for local operation in 0.4. |
+| Endpoint, Thumbprint | Leave both empty for local operation in 0.6. |
 
 **Important** — Changing group, site, software scope or destination discards records from the previous scope. An unconfigured policy restores defaults. DiscardedSinceStart counts removals since startup.
 
 ## Planned server protocol
 
-LocalOnly means no inventory is sent. To test a compatible receiver, supply a complete HTTPS URL without query parameters and the 40-character thumbprint of a machine certificate in LocalMachine\My with private key access for LocalService. The schema 1 JSON POST uses Idempotency-Key. The receiver must deduplicate by Id and return that GUID in X-DeskRelay-Ack with a 2xx response. Without acknowledgement, queued data stays within retention limits and retries after 1–60 minutes. Up to eight uploads per cycle. Live integration is planned for server 0.5.
+LocalOnly means no inventory is sent. To test a compatible receiver, supply a complete HTTPS URL without query parameters and the 40-character thumbprint of a machine certificate in LocalMachine\My with private key access for LocalService. The schema 1 JSON POST uses Idempotency-Key. The receiver must deduplicate by Id and return that GUID in X-DeskRelay-Ack with a 2xx response. Without acknowledgement, queued data stays within retention limits and retries after 1–60 minutes. Up to eight uploads per cycle.
+
+Agent 0.6 reports up to 512 machine-wide print queues with driver and port, including virtual printers. Per-user connections may be absent. Use the same enrollment certificate and endpoint when upgrading. Check the first new capture in the 0.6 console.

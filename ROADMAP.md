@@ -24,9 +24,11 @@ DeskRelay conserve son mode autonome. Pour un parc suivi en continu, des agents 
 - [x] Tester les doublons, les conflits, le TLS mutuel, la sauvegarde et la reprise isolée avec des postes fictifs.
 - [ ] Valider un agent et un serveur sur deux PC avec certificats machine, coupure réseau et rotation du certificat.
 
-## 0.6 — Console web locale
+## 0.6 — Console web · préversion pilote
 
-Tableau de bord, fiches des postes, imprimantes, logiciels et date de dernière remontée. Distinguer une information inconnue d’une anomalie. Prévoir les rôles administration, technique et consultation dès l’ouverture de la console.
+- [x] Tableau de bord bilingue, postes, logiciels, files d’impression, dernier contact et données partielles.
+- [x] Comptes locaux et rôles administration, technique et consultation. Tests des sessions et révocations en HTTPS.
+- [ ] Valider la mise à niveau et les inventaires d’impression sur plusieurs postes physiques.
 
 ## 0.7 — Audits centralisés
 

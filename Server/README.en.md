@@ -1,8 +1,33 @@
-# DeskRelay Server 0.5.0 — Pilot guide
+# DeskRelay Server 0.6.0 — Pilot guide
 
 [Français](README.md)
 
-Optional Windows x64 server with .NET 10 included. Agents 0.4 initiate connections. Portable remains independent. Administration uses local commands. The web console is planned for 0.6.
+Optional Windows x64 server with .NET 10 included. Agents 0.6 initiate connections. Portable remains independent. French and English web console. Older 0.4 agents remain compatible.
+
+## Web console and upgrade
+
+Portable still runs independently. For a 0.5 upgrade, back up using the previous executable, stop it and keep the data directory. Server 0.6 adds tables for accounts and notes on first open. Retain the original backup separately for rollback to 0.5.
+
+For a new installation, first follow “Prepare the server”. Leave the agent receiver running on port 7443. Open a second PowerShell session in the kit directory. Replace the sample values with your server certificate and IP address.
+
+~~~powershell
+$exe = '.\DeskRelay.Server.exe'
+$db = 'D:\DeskRelayData'
+& $exe admin $db manager
+& $exe web $db 'SERVER_THUMBPRINT' 192.0.2.10 7444
+~~~
+
+The admin command prompts twice for a hidden 14–128 character password. It creates the first account or resets the password and grants admin rights to an existing account. Restrict database access to trusted administrators. No default password is provided.
+
+Open **https://server.example.invalid:7444/** using the DNS name on the certificate. The browser must trust its chain. Restrict this port to authorized browsers. Use a dedicated hostname. For Windows Service Control Manager the second process uses the service name DeskRelayWeb and command `web-service DIR THUMBPRINT IP PORT`.
+
+- **Viewer** can browse all sites and read notes. Site filters do not restrict access.
+- **Technician** can also edit a shared note for each computer.
+- **Administrator** can also create or disable accounts, change roles and reset passwords under Users. You cannot edit your own account through the console.
+
+Sessions expire after 30 minutes. Account changes invalidate that account’s sessions on the next request. Restoring a backup disables all accounts and agents. Start by reactivating an administrator with the admin command.
+
+The dashboard refreshes every minute while visible. The 24-hour contact threshold describes recency, not live connectivity. Partial records indicate collection issues. Open a device to see the details. Software requires IncludeSoftware=1. Printer queues require Agent 0.6 and are counted per device, including virtual printers. Per-user connections may be absent. On-demand audits are planned for 0.7.
 
 ## Prepare the server
 
@@ -24,7 +49,7 @@ The first test exercises the in-process handler and SQLite. The second temporari
 
 ## Enroll an agent
 
-1. Install [DeskRelay Agent 0.4](https://github.com/DupeHards/DeskRelay-Community/tree/feature/deskrelay-0.4/Agent) on a pilot PC. Wait for `%ProgramData%\DeskRelayAgent\device.id`.
+1. Install [DeskRelay Agent 0.6](https://github.com/DupeHards/DeskRelay-Community/tree/feature/deskrelay-0.6/Agent) on a pilot PC. Wait for `%ProgramData%\DeskRelayAgent\device.id`.
 2. Install a unique TLS client authentication certificate in **Local Computer → Personal**. The PC must trust its chain. Give LocalService read access to that private key only. Never copy the key to another PC.
 3. Use the 40-character Windows thumbprint with no spaces. Run this command as an administrator in a protected directory on the PC.
 

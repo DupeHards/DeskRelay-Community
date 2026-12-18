@@ -24,9 +24,11 @@ DeskRelay will keep its standalone mode. For continuous fleet monitoring, Window
 - [x] Check duplicate delivery, conflicting IDs, mutual TLS, backups and isolated recovery with synthetic devices.
 - [ ] Validate an installed agent and server on two PCs with real machine certificates, network interruption and certificate rotation.
 
-## 0.6 — Local web console
+## 0.6 — Web console · pilot preview
 
-Dashboard, device records, printers, software and last contact. Distinguish missing information from actual problems. Include administrator, technician and read-only roles from the first console release.
+- [x] Bilingual dashboard, device records, software, printer queues, last contact and partial data.
+- [x] Local users, administrator, technician and viewer roles. Test sessions and revocation over HTTPS.
+- [ ] Validate an upgrade and printer inventory across physical workstations.
 
 ## 0.7 — Centralized audits
 

@@ -1,12 +1,12 @@
 # DeskRelay
 
-## DeskRelay Server 0.5.0 · Preview / Préversion
+## DeskRelay Server 0.6.0 · Preview / Préversion
 
 [Guide serveur](Server/README.md) · [Server guide](Server/README.en.md) · [Roadmap](ROADMAP.en.md) · [Feuille de route](ROADMAP.md)
 
-Centralisez les relevés des agents 0.4 dans une base SQLite locale via HTTPS avec authentification mutuelle. Administration en ligne de commande. La console web est prévue en 0.6.
+Centralisez les relevés des agents 0.4 et 0.6 dans une base SQLite locale via HTTPS avec authentification mutuelle. La console bilingue présente les postes, les logiciels, les files d’impression de l’agent 0.6 et les trois rôles utilisateur.
 
-Collect inventory from 0.4 agents in a local SQLite database over mutual TLS. Administration uses local commands. The web console is planned for 0.6.
+Collect inventory from 0.4 and 0.6 agents in a local SQLite database over mutual TLS. The bilingual console provides device details, software, printer queues from Agent 0.6 and three user roles.
 
 Build / Compilation · Windows x64, PowerShell 7, .NET SDK 10
 
@@ -14,7 +14,7 @@ Build / Compilation · Windows x64, PowerShell 7, .NET SDK 10
 .\Server\Build.ps1
 ~~~
 
-## DeskRelay Agent 0.4.0 · Preview / Préversion
+## DeskRelay Agent 0.6.0 · Preview / Préversion
 
 [Guide MSI et GPO](Agent/README.md) · [MSI and GPO guide](Agent/README.en.md)
 
@@ -85,6 +85,6 @@ Le test contrôle la version, les ressources intégrées et la base vierge. La f
 
 ## Architecture
 
-**Portable** runs without a server or agent. The host registers the standalone modules in `sources/Workspaces.cs`. The models and backup planning code in `sources/Core` compile independently of Windows Forms and are built into the same EXE. The optional 0.4 agent is ready for pilot testing. Server 0.5 is optional.
+**Portable** runs without a server or agent. The host registers the standalone modules in `sources/Workspaces.cs`. The models and backup planning code in `sources/Core` compile independently of Windows Forms and are built into the same EXE. The optional 0.4 agent is ready for pilot testing. Server 0.6 is optional.
 
-**Portable** fonctionne sans serveur ni agent. L’application assemble ses modules dans `sources/Workspaces.cs`. Les modèles et la préparation de la sauvegarde dans `sources/Core` se compilent indépendamment de Windows Forms et sont intégrés au même EXE. L’agent 0.4 facultatif est prêt pour les essais pilotes. Le serveur 0.5 est facultatif.
+**Portable** fonctionne sans serveur ni agent. L’application assemble ses modules dans `sources/Workspaces.cs`. Les modèles et la préparation de la sauvegarde dans `sources/Core` se compilent indépendamment de Windows Forms et sont intégrés au même EXE. L’agent 0.4 facultatif est prêt pour les essais pilotes. Le serveur 0.6 est facultatif.
