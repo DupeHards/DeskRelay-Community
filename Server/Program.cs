@@ -19,7 +19,8 @@ class Program
             if(args is ["--test-storage"]){await Checks.Run(false);return 0;}
             if(args.Length<2){
                 Console.WriteLine("""
-                    DeskRelay Server 0.5.0 | Windows x64
+                    DeskRelay Server 0.6.0 | Windows x64
+                    admin DIR USER | web DIR SERVER_THUMBPRINT IP PORT
                     init DIR | list DIR | latest DIR DEVICE_ID
                     register DIR DEVICE_ID CLIENT.cer | revoke DIR DEVICE_ID
                     backup DIR NEW_FILE | restore EMPTY_DIR BACKUP
@@ -45,18 +46,34 @@ class Program
                         Console.WriteLine("Registered SHA256 "+fingerprint);
                     }
                     break;
-                case ["run" or "service",_,var thumb,var ip,var port]:
+                case ["admin",_,var username]:
+                    if(Console.IsInputRedirected)throw new InvalidOperationException("Use an interactive console");
+                    string ReadSecret(){
+                        var s=new StringBuilder();Console.Write("Password (14-128): ");
+                        while(true){
+                            var k=Console.ReadKey(true);
+                            if(k.Key==ConsoleKey.Enter){Console.WriteLine();return s.ToString();}
+                            if(k.Key==ConsoleKey.Backspace && s.Length>0)s.Length--;
+                            else if(!char.IsControl(k.KeyChar) && s.Length<129)s.Append(k.KeyChar);
+                        }
+                    }
+                    var password=ReadSecret();
+                    if(password!=ReadSecret())throw new ArgumentException("Passwords differ");
+                    db.EditUser(null,new(username,"admin",true,password));
+                    Console.WriteLine("OK");break;
+                case ["run" or "service" or "web" or "web-service",_,var thumb,var ip,var port]:
                     using(var store=new X509Store(StoreName.My,StoreLocation.LocalMachine)){
                         store.Open(OpenFlags.ReadOnly);
                         using var cert=store.Certificates.Find(X509FindType.FindByThumbprint,thumb,true).OfType<X509Certificate2>()
                             .FirstOrDefault(c=>c.HasPrivateKey)??throw new InvalidOperationException("Server certificate missing");
                         if(!int.TryParse(port,out int number)||number is <1 or >65535)throw new ArgumentException("Port");
-                        await using var app=Receiver.Build(db,IPAddress.Parse(ip),number,cert);
-                        if(args[0]=="service"){
-                            using var service=new Service(app){ServiceName="DeskRelayServer",AutoLog=false};
+                        bool web=args[0].StartsWith("web");
+                        await using var app=web?Portal.Build(db,IPAddress.Parse(ip),number,cert):Receiver.Build(db,IPAddress.Parse(ip),number,cert);
+                        if(args[0].EndsWith("service")){
+                            using var service=new Service(app){ServiceName=web?"DeskRelayWeb":"DeskRelayServer",AutoLog=false};
                             ServiceBase.Run(service);
                         }else{
-                            Console.WriteLine($"DeskRelay Server | {ip} | {number} | /v1/inventory");
+                            Console.WriteLine(web?$"DeskRelay Web | {ip} | {number}":$"DeskRelay Server | {ip} | {number} | /v1/inventory");
                             await app.RunAsync();
                         }
                     }

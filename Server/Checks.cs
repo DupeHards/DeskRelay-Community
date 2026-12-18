@@ -78,6 +78,7 @@ static class Checks
                 using var denied=Connect(unknown);
                 try{Check(await Post(denied,data)==403,"unexpected client");}catch(HttpRequestException){}
             }
+            await CheckPortal(db,server,device,tls);
             var backup=Path.Combine(dir.FullName,"backup.db");
             db.Backup(backup);
             db.Change(device,null);
@@ -87,6 +88,7 @@ static class Checks
             var restored=Path.Combine(dir.FullName,"restored");
             Store.Restore(backup,restored);
             var copy=new Store(restored);
+            Check(copy.Verify("pilot","sample-long-test-only")==null,"restored account disabled");
             Check(copy.Latest(device).SequenceEqual(data)&&!copy.Registered(Receiver.Fingerprint(client)),"restore");
             copy.Change(device,Receiver.Fingerprint(other));
             Check(copy.Registered(Receiver.Fingerprint(other)),"rotation");
@@ -96,5 +98,49 @@ static class Checks
             foreach(var child in dir.GetDirectories())child.Delete();
             dir.Delete();
         }
+    }
+    static async Task CheckPortal(Store db,X509Certificate2 certificate,Guid device,bool tls){
+        const string password="sample-long-test-only";
+        db.EditUser(null,new("pilot","admin",true,password));
+        var admin=db.Verify("pilot",password)!;
+        Check(admin!=null && db.Verify("pilot","bad")==null,"password");
+        db.EditUser(admin,new("reader","view",true,password,true));
+        db.EditUser(admin,new("support","tech",true,password,true));
+        var reader=db.Verify("reader",password)!;
+        var tech=db.Verify("support",password)!;
+        db.SaveNote(tech,new(device,"test"));
+        try{db.SaveNote(reader,new(device,"denied"));throw new Exception("viewer write");}catch(UnauthorizedAccessException){}
+        try{db.EditUser(tech,new("reader","admin",true));throw new Exception("escalation");}catch(UnauthorizedAccessException){}
+        Check(db.Fleet().Count()==1,"fleet");
+        await using var app=Portal.Build(db,IPAddress.Loopback,0,certificate);
+        if(tls){
+            await app.StartAsync();
+            HttpClient Browser(){
+                var h=new HttpClientHandler{UseProxy=false};
+                h.ServerCertificateCustomValidationCallback=(_,peer,_,_)=>peer!=null&&Receiver.Fingerprint(peer)==Receiver.Fingerprint(certificate);
+                var c=new HttpClient(h){BaseAddress=new Uri(app.Urls.Single())};
+                c.DefaultRequestHeaders.Add("X-DeskRelay","1");
+                return c;
+            }
+            using var a=Browser();using var v=Browser();using var t=Browser();
+            foreach(var path in new[]{"/","/app.js","/style.css","/favicon.ico"})
+                Check((await a.GetByteArrayAsync(path)).Length>100,"asset "+path);
+            Check((int)(await v.GetAsync("/api/fleet")).StatusCode==401,"anonymous");
+            foreach(var (client,name) in new[]{(a,"pilot"),(v,"reader"),(t,"support")}){
+                (await client.PostAsJsonAsync("/api/login",new Login(name,password))).EnsureSuccessStatusCode();
+                Check((await client.GetStringAsync("/api/fleet")).Contains(device.ToString()),"inventory");
+            }
+            Check((int)(await t.GetAsync("/api/users")).StatusCode==403,"user access");
+            Check((int)(await v.PostAsJsonAsync("/api/notes",new Note(device,"blocked"))).StatusCode==403,"viewer");
+            (await t.PostAsJsonAsync("/api/notes",new Note(device,"updated"))).EnsureSuccessStatusCode();
+            (await a.PostAsJsonAsync("/api/users",new UserEdit("reader","view",false))).EnsureSuccessStatusCode();
+            Check((int)(await v.GetAsync("/api/fleet")).StatusCode==401,"disabled session");
+            a.DefaultRequestHeaders.Clear();
+            Check((int)(await a.PostAsJsonAsync("/api/users",new UserEdit("support","admin",true))).StatusCode==403,"CSRF");
+            await app.StopAsync();
+        }
+        db.EditUser(admin,new("support","view",true));
+        Check(!db.Current(tech),"role revision");
+        Console.WriteLine(tls?"OK console HTTPS, assets, cookies, roles, CSRF, revocation":"OK local accounts, roles, fleet and revisions");
     }
 }

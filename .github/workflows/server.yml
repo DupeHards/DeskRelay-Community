@@ -1,7 +1,7 @@
 name: DeskRelay Server checks
 on:
   push:
-    branches: [feature/deskrelay-0.5]
+    branches: [feature/deskrelay-0.6]
     paths: ['Server/**', '.github/workflows/server.yml']
 permissions:
   contents: read

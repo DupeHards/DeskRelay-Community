@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="DeskRelay Agent" Manufacturer="DupeHards" Version="0.4.0" Language="1033"
+  <Package Name="DeskRelay Agent" Manufacturer="DupeHards" Version="0.6.0" Language="1033"
            UpgradeCode="D2455C3A-C9C9-42B7-B2AB-D2B6D7AA711D" Scope="perMachine" InstallerVersion="500">
     <MajorUpgrade DowngradeErrorMessage="A newer version is installed. Une version plus récente est installée."/>
     <MediaTemplate EmbedCab="yes"/>

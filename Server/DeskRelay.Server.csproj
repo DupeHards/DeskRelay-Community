@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <Version>0.5.0</Version>
+    <Version>0.6.0</Version>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
@@ -13,11 +13,14 @@
     <ApplicationIcon>$(MSBuildProjectDirectory)\obj\DeskRelay.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="obj/DeskRelay.ico" LogicalName="Web/favicon.ico" />
+    <EmbeddedResource Include="Web/*" LogicalName="Web/%(Filename)%(Extension)" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12"/>
     <PackageReference Include="SQLitePCLRaw.provider.winsqlite3" Version="2.1.11"/>
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.16"/>
   </ItemGroup>
-  <Target Name="PrepareIcon" BeforeTargets="CoreCompile">
+  <Target Name="PrepareIcon" BeforeTargets="PrepareForBuild">
+    <MakeDir Directories="obj" />
     <Exec Command="powershell.exe -NoProfile -NonInteractive -Command &quot;[IO.File]::WriteAllBytes('obj/DeskRelay.ico',[Convert]::FromBase64String([IO.File]::ReadAllText('../sources/DeskRelay.ico.b64')))&quot;"/>
   </Target>
 </Project>

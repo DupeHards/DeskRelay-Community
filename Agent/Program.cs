@@ -69,7 +69,7 @@ sealed class InventoryService : ServiceBase
                 return 0;
             }
             if(args is ["--status"]){Console.WriteLine(File.ReadAllText(Path.Combine(Root,"status.json")));return 0;}
-            if(args.Length!=0 || Environment.UserInteractive){Console.WriteLine("DeskRelay Agent 0.4.0 | --check | --status | --self-test");return 2;}
+            if(args.Length!=0 || Environment.UserInteractive){Console.WriteLine("DeskRelay Agent 0.6.0 | --check | --status | --self-test");return 2;}
             ServiceBase.Run(new InventoryService());
             return 0;
         }catch(Exception e){Console.Error.WriteLine(e.GetType().Name+": "+e.Message);return 1;}

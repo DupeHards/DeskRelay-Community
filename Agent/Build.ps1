@@ -11,7 +11,7 @@ try {
     $exe=Join-Path $payload 'DeskRelay.Agent.exe'
     & $exe --self-test
     if($LASTEXITCODE){throw 'Self-test failed'}
-    $msi=Join-Path $out.FullName 'DeskRelay-Agent-0.4.0-win-x64.msi'
+    $msi=Join-Path $out.FullName 'DeskRelay-Agent-0.6.0-win-x64.msi'
     wix build Installer.wxs -arch x64 -d "Payload=$payload" -intermediateFolder "$PSScriptRoot\obj\wix" -o $msi
     if($LASTEXITCODE){throw 'WiX failed'}
     Get-FileHash $msi

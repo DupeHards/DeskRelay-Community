@@ -1,4 +1,4 @@
-# DeskRelay Agent 0.4.0 — Guide de déploiement
+# DeskRelay Agent 0.6.0 — Guide de déploiement
 
 [English](README.en.md)
 
@@ -6,20 +6,20 @@
 
 ## Tester sur un poste pilote
 
-1. Extrayez le kit dans un dossier protégé. Vérifiez le SHA-256 du MSI avec `Get-FileHash .\DeskRelay-Agent-0.4.0-win-x64.msi` et comparez-le à SHA256SUMS.txt.
+1. Extrayez le kit dans un dossier protégé. Vérifiez le SHA-256 du MSI avec `Get-FileHash .\DeskRelay-Agent-0.6.0-win-x64.msi` et comparez-le à SHA256SUMS.txt.
 2. Sur un PC de test, ouvrez PowerShell en administrateur. Exécutez la commande suivante, puis attendez la fin de Windows Installer.
 
 ```powershell
-msiexec.exe /i "DeskRelay-Agent-0.4.0-win-x64.msi" /qn /norestart /L*v "$env:TEMP\DeskRelay-install.log"
+msiexec.exe /i "DeskRelay-Agent-0.6.0-win-x64.msi" /qn /norestart /L*v "$env:TEMP\DeskRelay-install.log"
 ```
 
 3. Après la première collecte, exécutez `.\Verify-Installation.ps1`. Redémarrez le poste de test puis refaites le contrôle. Le service DeskRelayAgent démarre automatiquement sous LocalService. Aucun port entrant à ouvrir.
 4. Dans `C:\Program Files\DeskRelay Agent`, utilisez `.\DeskRelay.Agent.exe --status` pour lire l’état, `--check` pour vérifier la configuration ou `--self-test` pour un essai isolé sans envoi.
-5. Pour retirer une installation manuelle, utilisez `msiexec.exe /x "DeskRelay-Agent-0.4.0-win-x64.msi" /qn /norestart`. Les données restent dans `%ProgramData%\DeskRelayAgent`. Traitez-les selon vos règles de conservation. Ne clonez pas l’identifiant device.id sur d’autres PC.
+5. Pour retirer une installation manuelle, utilisez `msiexec.exe /x "DeskRelay-Agent-0.6.0-win-x64.msi" /qn /norestart`. Les données restent dans `%ProgramData%\DeskRelayAgent`. Traitez-les selon vos règles de conservation. Ne clonez pas l’identifiant device.id sur d’autres PC.
 
 ## Déploiement GPO
 
-- Placez le MSI dans un partage en lecture seule pour les comptes ordinateurs concernés. Réservez l’écriture aux administrateurs de déploiement. Gardez un chemin UNC stable et versionné, par exemple `\\serveur\logiciels\DeskRelay\0.4.0\DeskRelay-Agent-0.4.0-win-x64.msi`.
+- Placez le MSI dans un partage en lecture seule pour les comptes ordinateurs concernés. Réservez l’écriture aux administrateurs de déploiement. Gardez un chemin UNC stable et versionné, par exemple `\\serveur\logiciels\DeskRelay\0.6.0\DeskRelay-Agent-0.6.0-win-x64.msi`.
 - Créez une GPO liée uniquement à une unité d’organisation pilote. Dans **Configuration ordinateur → Stratégies → Paramètres du logiciel → Installation de logiciel**, ajoutez le MSI par chemin UNC et choisissez **Attribué**. Prévoyez la disponibilité du réseau au démarrage.
 - Copiez le contenu de GPO dans le magasin PolicyDefinitions en gardant les dossiers fr-FR et en-US. Dans **Configuration ordinateur → Stratégies → Modèles d’administration → DeskRelay**, configurez l’inventaire. Aucun script de démarrage supplémentaire requis.
 - Redémarrez un poste pilote, vérifiez l’application avec `gpresult /scope computer /r` et le script de contrôle. Testez la suspension et la réactivation avant élargissement. Pour retirer le MSI attribué, utilisez la suppression du package dans la GPO et contrôlez le prochain démarrage.

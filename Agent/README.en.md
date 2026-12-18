@@ -1,4 +1,4 @@
-# DeskRelay Agent 0.4.0 — Deployment guide
+# DeskRelay Agent 0.6.0 — Deployment guide
 
 [Français](README.md)
 
@@ -6,20 +6,20 @@
 
 ## Pilot installation
 
-1. Extract the kit to a protected folder. Compare `Get-FileHash .\DeskRelay-Agent-0.4.0-win-x64.msi` with SHA256SUMS.txt.
+1. Extract the kit to a protected folder. Compare `Get-FileHash .\DeskRelay-Agent-0.6.0-win-x64.msi` with SHA256SUMS.txt.
 2. On a test PC, open an elevated PowerShell session, run the following command and wait for Windows Installer to finish.
 
 ```powershell
-msiexec.exe /i "DeskRelay-Agent-0.4.0-win-x64.msi" /qn /norestart /L*v "$env:TEMP\DeskRelay-install.log"
+msiexec.exe /i "DeskRelay-Agent-0.6.0-win-x64.msi" /qn /norestart /L*v "$env:TEMP\DeskRelay-install.log"
 ```
 
 3. Run `.\Verify-Installation.ps1` after the first capture and repeat after reboot. DeskRelayAgent starts automatically under LocalService. No inbound port is required.
 4. From `C:\Program Files\DeskRelay Agent`, run `.\DeskRelay.Agent.exe --status` for current state, `--check` for configuration or `--self-test` for an isolated test without transmission.
-5. Remove a manual installation with `msiexec.exe /x "DeskRelay-Agent-0.4.0-win-x64.msi" /qn /norestart`. Data remains under `%ProgramData%\DeskRelayAgent`. Apply your retention policy and never clone device.id to another PC.
+5. Remove a manual installation with `msiexec.exe /x "DeskRelay-Agent-0.6.0-win-x64.msi" /qn /norestart`. Data remains under `%ProgramData%\DeskRelayAgent`. Apply your retention policy and never clone device.id to another PC.
 
 ## Group Policy
 
-- Store the MSI on a versioned UNC path such as `\\server\software\DeskRelay\0.4.0\DeskRelay-Agent-0.4.0-win-x64.msi`. Grant target computer accounts read access and restrict writes to deployment administrators.
+- Store the MSI on a versioned UNC path such as `\\server\software\DeskRelay\0.6.0\DeskRelay-Agent-0.6.0-win-x64.msi`. Grant target computer accounts read access and restrict writes to deployment administrators.
 - Link a new GPO to a pilot OU only. Under **Computer Configuration → Policies → Software Settings → Software installation**, add the UNC package and select **Assigned**. Ensure network availability at startup.
 - Copy the contents of GPO into PolicyDefinitions, preserving fr-FR and en-US. Configure inventory under **Computer Configuration → Policies → Administrative Templates → DeskRelay**. No additional startup script is needed.
 - Restart a pilot PC. Check `gpresult /scope computer /r` and run the verification script. Test pause and resume before expanding scope. Remove assigned packages through the GPO and verify at the next startup.

@@ -31,7 +31,7 @@ record Policy(int Minutes=360,int Capacity=48,bool Software=false,string Site=""
 record Snapshot(Guid Id,Guid DeviceId,AuditMachine Machine)
 {
     public int Schema=>1;
-    public string AgentVersion=>"0.4.0";
+    public string AgentVersion=>"0.6.0";
     public static readonly JsonSerializerOptions Json=new(){IncludeFields=true,DefaultIgnoreCondition=JsonIgnoreCondition.WhenWritingNull};
     public static Snapshot Capture(Guid device,Policy p){
         var h=new NetworkScanDevice{Name=Environment.MachineName,OS=RuntimeInformation.OSDescription};
@@ -62,8 +62,25 @@ record Snapshot(Guid Id,Guid DeviceId,AuditMachine Machine)
                     }
                 });
         }
-        return new Snapshot(Guid.NewGuid(),device,m){SoftwareIncluded=p.Software};
+        List<string[]>? queues=null;
+        Read("Printers",()=>{
+            using var printers=Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Print\Printers");
+            if(printers==null)throw new IOException();
+            queues=[];
+            foreach(string name in printers.GetSubKeyNames()){
+                if(queues.Count>=512){m.Issues.Add("Printers limit");break;}
+                using var queue=printers.OpenSubKey(name);
+                if(queue==null){m.Issues.Add("Printer unavailable");continue;}
+                string Field(string key){
+                    var text=queue.GetValue(key) as string??"";
+                    return text[..Math.Min(256,text.Length)];
+                }
+                queues.Add([name,Field("Printer Driver"),Field("Port")]);
+            }
+        });
+        return new Snapshot(Guid.NewGuid(),device,m){SoftwareIncluded=p.Software,Printers=queues};
     }
+    public List<string[]>? Printers {get;init;}
     public bool SoftwareIncluded {get;init;}
     [DllImport("kernel32.dll",SetLastError=true)]
     static extern bool GetPhysicallyInstalledSystemMemory(out ulong totalKb);

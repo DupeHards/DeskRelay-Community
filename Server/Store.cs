@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace DeskRelay.Server;
 
-sealed class Store
+sealed partial class Store
 {
     readonly string file;
     static Store()=>SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_winsqlite3());
@@ -42,6 +42,7 @@ sealed class Store
             setup.ExecuteNonQuery();
         }
         Validate(db);
+        EnsureConsole(db);
     }
     static void Validate(SqliteConnection db){
         using var version=Cmd(db,"PRAGMA user_version");
@@ -116,7 +117,8 @@ sealed class Store
             using(var dst=Open(temp,SqliteOpenMode.ReadWriteCreate)){
                 Validate(src);src.BackupDatabase(dst);Validate(dst);
                 if(restore){
-                    using var reset=Cmd(dst,"UPDATE agents SET active=0; INSERT INTO events VALUES(@p0,'restore-disabled-all','*')",DateTime.UtcNow.ToString("O"));
+                    EnsureConsole(dst);
+                    using var reset=Cmd(dst,"UPDATE users SET enabled=0, revision=revision+1; UPDATE agents SET active=0; INSERT INTO events VALUES(@p0,'restore-disabled-all','*')",DateTime.UtcNow.ToString("O"));
                     reset.ExecuteNonQuery();
                 }
             }

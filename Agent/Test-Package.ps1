@@ -1,4 +1,4 @@
-param([string]$Msi=(Join-Path $PSScriptRoot 'bin\dist\DeskRelay-Agent-0.4.0-win-x64.msi'))
+param([string]$Msi=(Join-Path $PSScriptRoot 'bin\dist\DeskRelay-Agent-0.6.0-win-x64.msi'))
 $ErrorActionPreference='Stop'
 $wi=New-Object -ComObject WindowsInstaller.Installer
 $db=$wi.OpenDatabase((Resolve-Path $Msi).Path,0)
