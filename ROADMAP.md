@@ -18,9 +18,11 @@ DeskRelay conserve son mode autonome. Pour un parc suivi en continu, des agents 
 - [x] Tester la collecte configurable, la file limitée et la reprise avec accusé de réception simulé.
 - [ ] Valider installation, redémarrage, GPO et désinstallation sur une unité pilote. Tester le TLS mutuel avec le serveur 0.5.
 
-## 0.5 — DeskRelay Server
+## 0.5 — DeskRelay Server · préversion pilote
 
-API HTTPS locale, inscription et révocation par certificat individuel, stockage centralisé et sauvegardes. Vérifier la restauration du serveur et les remontées en double. L’agent initie les connexions.
+- [x] API HTTPS locale, inscription et révocation par certificat individuel, base SQLite centralisée.
+- [x] Tester les doublons, les conflits, le TLS mutuel, la sauvegarde et la reprise isolée avec des postes fictifs.
+- [ ] Valider un agent et un serveur sur deux PC avec certificats machine, coupure réseau et rotation du certificat.
 
 ## 0.6 — Console web locale
 

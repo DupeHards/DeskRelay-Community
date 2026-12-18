@@ -1,5 +1,19 @@
 # DeskRelay
 
+## DeskRelay Server 0.5.0 · Preview / Préversion
+
+[Guide serveur](Server/README.md) · [Server guide](Server/README.en.md) · [Roadmap](ROADMAP.en.md) · [Feuille de route](ROADMAP.md)
+
+Centralisez les relevés des agents 0.4 dans une base SQLite locale via HTTPS avec authentification mutuelle. Administration en ligne de commande. La console web est prévue en 0.6.
+
+Collect inventory from 0.4 agents in a local SQLite database over mutual TLS. Administration uses local commands. The web console is planned for 0.6.
+
+Build / Compilation · Windows x64, PowerShell 7, .NET SDK 10
+
+~~~powershell
+.\Server\Build.ps1
+~~~
+
 ## DeskRelay Agent 0.4.0 · Preview / Préversion
 
 [Guide MSI et GPO](Agent/README.md) · [MSI and GPO guide](Agent/README.en.md)
@@ -71,6 +85,6 @@ Le test contrôle la version, les ressources intégrées et la base vierge. La f
 
 ## Architecture
 
-**Portable** runs without a server or agent. The host registers the standalone modules in `sources/Workspaces.cs`. The models and backup planning code in `sources/Core` compile independently of Windows Forms and are built into the same EXE. The optional 0.4 agent is ready for pilot testing. The server is planned for 0.5.
+**Portable** runs without a server or agent. The host registers the standalone modules in `sources/Workspaces.cs`. The models and backup planning code in `sources/Core` compile independently of Windows Forms and are built into the same EXE. The optional 0.4 agent is ready for pilot testing. Server 0.5 is optional.
 
-**Portable** fonctionne sans serveur ni agent. L’application assemble ses modules dans `sources/Workspaces.cs`. Les modèles et la préparation de la sauvegarde dans `sources/Core` se compilent indépendamment de Windows Forms et sont intégrés au même EXE. L’agent 0.4 facultatif est prêt pour les essais pilotes. Le serveur est prévu en 0.5.
+**Portable** fonctionne sans serveur ni agent. L’application assemble ses modules dans `sources/Workspaces.cs`. Les modèles et la préparation de la sauvegarde dans `sources/Core` se compilent indépendamment de Windows Forms et sont intégrés au même EXE. L’agent 0.4 facultatif est prêt pour les essais pilotes. Le serveur 0.5 est facultatif.

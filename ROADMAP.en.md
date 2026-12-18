@@ -18,9 +18,11 @@ DeskRelay will keep its standalone mode. For continuous fleet monitoring, Window
 - [x] Test configurable collection, bounded storage and simulated retry after loss of acknowledgement.
 - [ ] Validate installation, reboot, GPO deployment and removal on a pilot OU. Test live mutual TLS with server 0.5.
 
-## 0.5 — DeskRelay Server
+## 0.5 — DeskRelay Server · pilot preview
 
-Local HTTPS API, enrollment and revocation with individual certificates, centralized storage and backups. Test server recovery and duplicate submissions. Agents initiate connections.
+- [x] Local HTTPS API, device enrollment and revocation by individual certificate, central SQLite database.
+- [x] Check duplicate delivery, conflicting IDs, mutual TLS, backups and isolated recovery with synthetic devices.
+- [ ] Validate an installed agent and server on two PCs with real machine certificates, network interruption and certificate rotation.
 
 ## 0.6 — Local web console
 
