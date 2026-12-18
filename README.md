@@ -1,5 +1,22 @@
 # DeskRelay
 
+## DeskRelay Agent 0.4.0 · Preview / Préversion
+
+[Guide MSI et GPO](Agent/README.md) · [MSI and GPO guide](Agent/README.en.md)
+
+Inventaire local facultatif, sans serveur requis. La version portable reste indépendante.
+
+Optional local inventory, no server required. Portable remains independent.
+
+Build / Compilation · Windows x64, PowerShell 7, .NET SDK 10, WiX CLI 4.0.6
+
+~~~powershell
+.\Agent\Build.ps1
+.\Agent\Test-Package.ps1
+~~~
+
+## DeskRelay Portable
+
 **Windows x64 · C# / Windows Forms · PowerShell · 0.3.0 preview / préversion**
 
 [Public release / Version publique 0.2.0](https://github.com/DupeHards/DeskRelay-Community/releases/tag/v0.2.0) · [Portfolio](https://dupehards.github.io/#deskrelay)
@@ -54,6 +71,6 @@ Le test contrôle la version, les ressources intégrées et la base vierge. La f
 
 ## Architecture
 
-**Portable** runs without a server or agent. The host registers the standalone modules in `sources/Workspaces.cs`. The models and backup planning code in `sources/Core` compile independently of Windows Forms and are built into the same EXE. The agent and server are planned for later releases.
+**Portable** runs without a server or agent. The host registers the standalone modules in `sources/Workspaces.cs`. The models and backup planning code in `sources/Core` compile independently of Windows Forms and are built into the same EXE. The optional 0.4 agent is ready for pilot testing. The server is planned for 0.5.
 
-**Portable** fonctionne sans serveur ni agent. L’application assemble ses modules dans `sources/Workspaces.cs`. Les modèles et la préparation de la sauvegarde dans `sources/Core` se compilent indépendamment de Windows Forms et sont intégrés au même EXE. L’agent et le serveur sont prévus pour les versions suivantes.
+**Portable** fonctionne sans serveur ni agent. L’application assemble ses modules dans `sources/Workspaces.cs`. Les modèles et la préparation de la sauvegarde dans `sources/Core` se compilent indépendamment de Windows Forms et sont intégrés au même EXE. L’agent 0.4 facultatif est prêt pour les essais pilotes. Le serveur est prévu en 0.5.

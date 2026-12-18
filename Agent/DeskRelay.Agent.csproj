@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Version>0.4.0</Version>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>annotations</Nullable>
+    <ApplicationIcon>$(MSBuildProjectDirectory)\obj\DeskRelay.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.16" />
+    <Compile Include="../sources/Core/AuditContracts.cs" Link="Core/AuditContracts.cs" />
+  </ItemGroup>
+  <Target Name="PrepareIcon" BeforeTargets="CoreCompile">
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -Command &quot;[IO.File]::WriteAllBytes('obj/DeskRelay.ico',[Convert]::FromBase64String([IO.File]::ReadAllText('../sources/DeskRelay.ico.b64')))&quot;" />
+  </Target>
+</Project>

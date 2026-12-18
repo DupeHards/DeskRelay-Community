@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitionResources revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>DeskRelay Agent</displayName>
+  <description>DeskRelay Agent 0.4</description>
+  <resources>
+    <stringTable>
+      <string id="Windows">Windows x64</string>
+      <string id="Category">DeskRelay</string>
+      <string id="Title">Configure DeskRelay Agent inventory</string>
+      <string id="Help">Disable this policy to pause collection and delivery. An unconfigured policy restores defaults (local inventory every 360 minutes, 48 snapshots, no software). Leave URL and thumbprint blank for local mode. Changing group, site, destination or software scope discards previously queued records.</string>
+    </stringTable>
+    <presentationTable>
+      <presentation id="Inventory">
+        <decimalTextBox refId="IntervalMinutes" defaultValue="360">Collection interval in minutes</decimalTextBox>
+        <decimalTextBox refId="MaxSnapshots" defaultValue="48">Maximum number of snapshots</decimalTextBox>
+        <decimalTextBox refId="IncludeSoftware" defaultValue="0">Include installed software (1 or 0)</decimalTextBox>
+        <textBox refId="Group"><label>Group</label></textBox>
+        <textBox refId="Site"><label>Site</label></textBox>
+        <textBox refId="Endpoint"><label>HTTPS inventory URL</label></textBox>
+        <textBox refId="Thumbprint"><label>Machine certificate thumbprint</label></textBox>
+      </presentation>
+    </presentationTable>
+  </resources>
+</policyDefinitionResources>

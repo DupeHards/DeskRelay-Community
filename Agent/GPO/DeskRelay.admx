@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitions revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <policyNamespaces><target prefix="deskrelay" namespace="DupeHards.DeskRelay.Agent"/></policyNamespaces>
+  <resources minRequiredRevision="1.0"/>
+  <supportedOn><definitions><definition name="Windows" displayName="$(string.Windows)"/></definitions></supportedOn>
+  <categories><category name="DeskRelay" displayName="$(string.Category)"/></categories>
+  <policies>
+    <policy name="Inventory" class="Machine" displayName="$(string.Title)" explainText="$(string.Help)" presentation="$(presentation.Inventory)" valueName="Enabled" key="Software\Policies\DeskRelay\Agent">
+      <parentCategory ref="DeskRelay"/>
+      <supportedOn ref="Windows"/>
+      <enabledValue><decimal value="1"/></enabledValue>
+      <disabledValue><decimal value="0"/></disabledValue>
+      <elements>
+        <decimal id="IntervalMinutes" valueName="IntervalMinutes" required="true" minValue="5" maxValue="10080"/>
+        <decimal id="MaxSnapshots" valueName="MaxSnapshots" required="true" minValue="1" maxValue="168"/>
+        <decimal id="IncludeSoftware" valueName="IncludeSoftware" required="true" minValue="0" maxValue="1"/>
+        <text id="Group" valueName="Group" required="false" maxLength="80"/>
+        <text id="Site" valueName="Site" required="false" maxLength="80"/>
+        <text id="Endpoint" valueName="Endpoint" required="false" maxLength="1024"/>
+        <text id="Thumbprint" valueName="Thumbprint" required="false" maxLength="40"/>
+      </elements>
+    </policy>
+  </policies>
+</policyDefinitions>

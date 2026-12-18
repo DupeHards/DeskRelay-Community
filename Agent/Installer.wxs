@@ -1,0 +1,31 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="DeskRelay Agent" Manufacturer="DupeHards" Version="0.4.0" Language="1033"
+           UpgradeCode="D2455C3A-C9C9-42B7-B2AB-D2B6D7AA711D" Scope="perMachine" InstallerVersion="500">
+    <MajorUpgrade DowngradeErrorMessage="A newer version is installed. Une version plus récente est installée."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="DeskRelay Agent">
+        <Component Id="Agent" Guid="81B0686B-C19C-456E-8493-08332391F881" Bitness="always64">
+          <File Id="AgentExe" Source="$(var.Payload)\DeskRelay.Agent.exe" KeyPath="yes"/>
+          <ServiceInstall Id="Service" Name="DeskRelayAgent" DisplayName="DeskRelay Agent"
+            Description="DeskRelay local inventory / Inventaire local DeskRelay"
+            Type="ownProcess" Start="auto" ErrorControl="normal" Account="NT AUTHORITY\LocalService" Vital="yes"/>
+          <ServiceControl Id="Control" Name="DeskRelayAgent" Start="install" Stop="both" Remove="uninstall" Wait="yes"/>
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="DATA" Name="DeskRelayAgent">
+        <Component Id="State" Guid="16FDD439-AB28-49F2-B978-A32C06C53912" Bitness="always64">
+          <CreateFolder>
+            <PermissionEx Sddl="D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1301bf;;;LS)"/>
+          </CreateFolder>
+          <RegistryValue Root="HKLM" Key="Software\DeskRelay\Agent" Name="Installed" Type="integer" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Complete" Title="DeskRelay Agent" Level="1">
+      <ComponentRef Id="Agent"/><ComponentRef Id="State"/>
+    </Feature>
+  </Package>
+</Wix>

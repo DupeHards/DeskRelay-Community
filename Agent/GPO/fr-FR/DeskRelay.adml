@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitionResources revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>DeskRelay Agent</displayName>
+  <description>DeskRelay Agent 0.4</description>
+  <resources>
+    <stringTable>
+      <string id="Windows">Windows x64</string>
+      <string id="Category">DeskRelay</string>
+      <string id="Title">Configurer l’inventaire DeskRelay Agent</string>
+      <string id="Help">Désactivez la stratégie pour suspendre la collecte et l’envoi. Une stratégie non configurée rétablit les valeurs par défaut (collecte locale toutes les 360 minutes, 48 relevés, sans logiciels). Laissez URL et empreinte vides en mode local. Changer le groupe, le site, la destination ou le périmètre logiciel supprime les relevés en attente de l’ancien périmètre.</string>
+    </stringTable>
+    <presentationTable>
+      <presentation id="Inventory">
+        <decimalTextBox refId="IntervalMinutes" defaultValue="360">Intervalle de collecte en minutes</decimalTextBox>
+        <decimalTextBox refId="MaxSnapshots" defaultValue="48">Nombre maximal de relevés</decimalTextBox>
+        <decimalTextBox refId="IncludeSoftware" defaultValue="0">Inclure les logiciels installés (1 ou 0)</decimalTextBox>
+        <textBox refId="Group"><label>Groupe</label></textBox>
+        <textBox refId="Site"><label>Site</label></textBox>
+        <textBox refId="Endpoint"><label>URL HTTPS de collecte</label></textBox>
+        <textBox refId="Thumbprint"><label>Empreinte du certificat machine</label></textBox>
+      </presentation>
+    </presentationTable>
+  </resources>
+</policyDefinitionResources>

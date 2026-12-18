@@ -12,9 +12,11 @@ DeskRelay conserve son mode autonome. Pour un parc suivi en continu, des agents 
 - [x] Avertir avant la clôture d’un audit partiel et détecter tout nouveau relevé incomplet lors de l’export.
 - [ ] Valider sur deux PC les profils, les PST, les imprimantes, un disque plein et une interruption réseau. Vérifier la reprise manuelle et le bilan des pilotes.
 
-## 0.4 — DeskRelay Agent
+## 0.4 — DeskRelay Agent · préversion pilote
 
-Service Windows léger et facultatif, démarrage automatique, installation MSI et déploiement GPO. Tester l’inventaire en lecture seule, la collecte configurable et une file locale limitée avec reprise après coupure. Aucune commande distante arbitraire.
+- [x] Service Windows automatique facultatif, MSI x64, modèles GPO bilingues et inventaire en lecture seule.
+- [x] Tester la collecte configurable, la file limitée et la reprise avec accusé de réception simulé.
+- [ ] Valider installation, redémarrage, GPO et désinstallation sur une unité pilote. Tester le TLS mutuel avec le serveur 0.5.
 
 ## 0.5 — DeskRelay Server
 

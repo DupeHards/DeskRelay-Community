@@ -12,9 +12,11 @@ DeskRelay will keep its standalone mode. For continuous fleet monitoring, Window
 - [x] Warn before closing partial audits and detect newly incomplete records during export.
 - [ ] Test profiles, PST files, printers, a full disk and network interruption across two PCs. Check manual recovery and driver reporting.
 
-## 0.4 — DeskRelay Agent
+## 0.4 — DeskRelay Agent · pilot preview
 
-Optional lightweight Windows service with automatic startup, MSI installation and GPO deployment. Test read-only inventory, configurable collection and a bounded offline queue with retry. No arbitrary remote commands.
+- [x] Optional automatic Windows service, x64 MSI, bilingual GPO templates and read-only inventory.
+- [x] Test configurable collection, bounded storage and simulated retry after loss of acknowledgement.
+- [ ] Validate installation, reboot, GPO deployment and removal on a pilot OU. Test live mutual TLS with server 0.5.
 
 ## 0.5 — DeskRelay Server
 
